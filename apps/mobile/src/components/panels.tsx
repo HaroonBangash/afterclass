@@ -51,7 +51,8 @@ const PAST = ["completed", "cancelled"];
 
 export function BookingsPanel({ scope }: { scope: { as: "student" } | { as: "talent" } | { as: "partner"; orgId: string } }) {
   const [view, setView] = useState<"active" | "past">("active");
-  const query = useQuery(() => api.bookings.list(scope, { states: view === "active" ? ACTIVE : PAST, limit: 50 }), [scope, view]);
+  const ready = scope.as !== "partner" || Boolean(scope.orgId);
+  const query = useQuery(() => api.bookings.list(scope, { states: view === "active" ? ACTIVE : PAST, limit: 50 }), [scope, view], { enabled: ready });
   const perspective = scope.as === "talent" ? "talent" : "buyer";
   return (
     <View style={styles.flex}>

@@ -10,7 +10,8 @@ import { colors, space } from "@/theme";
 /** The organisation's requests. Billing members are not given access by the server and see a clear message. */
 export default function PartnerRequests() {
   const { orgId } = useLocalSearchParams<{ orgId: string }>();
-  const query = useQuery(() => api.requests.list({ orgId, limit: 50 }), [orgId]);
+  // Without an organisation id the API would return the member's personal requests, so wait for the route.
+  const query = useQuery(() => api.requests.list({ orgId, limit: 50 }), [orgId], { enabled: Boolean(orgId) });
 
   if (query.data === undefined) {
     return query.error ? <ErrorState error={query.error} onRetry={() => void query.refresh()} /> : <LoadingState label="Loading requests…" />;

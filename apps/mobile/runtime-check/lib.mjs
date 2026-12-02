@@ -39,7 +39,10 @@ export async function newPhone(browser, label) {
   });
   page.on("response", (r) => {
     const url = r.url();
-    if (url.includes("/api/v1/") && r.status() >= 500) problems.push({ kind: "api-5xx", label, text: `${r.status()} ${r.request().method()} ${url}`, at: page.url() });
+    if (!url.includes("/api/v1/")) return;
+    if (r.status() >= 500) problems.push({ kind: "api-5xx", label, text: `${r.status()} ${r.request().method()} ${url}`, at: page.url() });
+    // A screen that sends a request the server rejects as invalid is a client bug (unless a test did it on purpose).
+    else if (r.status() === 400 || r.status() === 422) problems.push({ kind: "api-rejected", label, text: `${r.status()} ${r.request().method()} ${url.replace(/^.*\/api\/v1/, "")}`, at: page.url() });
   });
   return { context, page, problems };
 }

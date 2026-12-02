@@ -10,11 +10,18 @@
 
 name: afterclass-staging
 
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
 x-app: &app
-  image: afterclass-staging:latest
+  image: afterclass-staging:${IMAGE_TAG:-latest}
   build:
     context: ../..
   restart: unless-stopped
+  logging: *logging
   environment: &app-env
     AFTERCLASS_ENV: production
     APP_URL: https://${STAGING_DOMAIN}
@@ -30,11 +37,18 @@ x-app: &app
     MAIL_FROM: "AfterClass Staging <staging@afterclass.invalid>"
     SUPPORT_EMAIL: support@afterclass.invalid
     STORAGE_DIR: /data/storage
+    # Every upload is quarantined and scanned by a real ClamAV daemon before it can be served.
+    FILE_SCANNER: clamav
+    CLAMAV_HOST: clamav
+    CLAMAV_PORT: "3310"
+    # One proxy (nginx or Caddy) sits in front and sets X-Forwarded-For.
+    TRUSTED_PROXY_HOPS: "1"
 
 services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_USER: afterclass_owner
       POSTGRES_PASSWORD: ${OWNER_DB_PASSWORD}
@@ -88,6 +102,20 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  # Malware scanner for uploads. Needs about 1.5 GB of memory; signatures update themselves.
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    logging: *logging
+    volumes:
+      - clamav_db:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 60s
+      timeout: 20s
+      retries: 5
+      start_period: 300s
+
   # Catches all staging email. Inbox at https://<domain>/_mail/ (password protected).
   mailpit:
     image: axllent/mailpit:latest
@@ -116,6 +144,7 @@ services:
       - web
 
 volumes:
+  clamav_db:
   pgdata:
   storage:
   state:

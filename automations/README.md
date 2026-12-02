@@ -8,7 +8,7 @@ receives database credentials.
 
 ## Templates
 
-Import from `automations/n8n/` (tested: all four import into n8n 2.1.4 with `n8n import:workflow`).
+Import the JSON files from `automations/n8n/` **through the n8n editor** and activate them there. (n8n 2.x does not activate workflows imported with the CLI. For a disposable local instance, `node automations/n8n/setup-local.mjs` loads and activates them through the API, and `validate-local.mjs` sends test events.) Test results: `docs/N8N_VALIDATION.md`.
 
 | File | Purpose |
 |---|---|
@@ -18,8 +18,8 @@ Import from `automations/n8n/` (tested: all four import into n8n 2.1.4 with `n8n
 | `04-error-monitor.json` | Error trigger → report the failure back to AfterClass |
 
 The branches end in **placeholder nodes** ("send email", "post to chat"). Connect them to
-your own email/chat credentials; none are included. The templates have been imported but
-**not executed end to end** against a live AfterClass instance.
+your own email/chat credentials; none are included. The event router has been executed end
+to end against a local AfterClass instance; the scheduled workflows have not (see the report).
 
 ## Setup
 
@@ -29,6 +29,7 @@ your own email/chat credentials; none are included. The templates have been impo
    - `AFTERCLASS_API_BASE_URL` — e.g. `http://host.docker.internal:3000/api/v1`
    - `AFTERCLASS_AUTOMATION_API_KEY` — a key created in the ops console (Automation page) by an admin
    - `NODE_FUNCTION_ALLOW_BUILTIN=crypto` — the signature check uses Node's `crypto`
+   - `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` — the workflows read the values above from the environment
 3. Import the four files and activate `01-event-router`.
 4. Set the app's `AUTOMATION_WEBHOOK_URL` to the router's production webhook URL and run
    the worker (`npm run dev:worker`). Events queue in the outbox until the URL is set.
