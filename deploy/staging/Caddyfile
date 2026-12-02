@@ -1,0 +1,11 @@
+{$STAGING_DOMAIN} {
+	encode zstd gzip
+	# Staging must never appear in search results.
+	header X-Robots-Tag "noindex, nofollow, noarchive"
+	handle /_mail* {
+		reverse_proxy mailpit:8025
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

@@ -32,7 +32,13 @@ import * as talent from "../modules/talent";
 import * as verification from "../modules/verification";
 import { completeSimulatedCheckout } from "../providers/simulated";
 
-export const DEMO_PASSWORD = "afterclass-demo-2026";
+const DEFAULT_DEMO_PASSWORD = "afterclass-demo-2026";
+/**
+ * Local development uses the documented default. A shared staging site must set
+ * AFTERCLASS_DEMO_PASSWORD so the password in the README does not open it.
+ */
+export const DEMO_PASSWORD = process.env.AFTERCLASS_DEMO_PASSWORD?.trim() || DEFAULT_DEMO_PASSWORD;
+const CUSTOM_PASSWORD = DEMO_PASSWORD !== DEFAULT_DEMO_PASSWORD;
 const DOMAIN = "afterclass.example";
 
 let ipCounter = 0;
@@ -178,6 +184,7 @@ async function main(): Promise<void> {
   const config = loadConfig();
   if (config.env === "production") throw new Error("The demo seed never runs in production.");
   if (!config.databaseOwnerUrl) throw new Error("DATABASE_OWNER_URL is required for the demo seed.");
+  if (CUSTOM_PASSWORD && DEMO_PASSWORD.length < 16) throw new Error("AFTERCLASS_DEMO_PASSWORD must be at least 16 characters.");
   ensureServerInitialised();
   const existing = await q("SELECT 1 FROM accounts LIMIT 1");
   if (existing.length > 0) throw new Error('The database already has accounts. Run "npm run db:reset" first for a clean demo.');
@@ -579,12 +586,12 @@ async function main(): Promise<void> {
   await mkdir(".data", { recursive: true }).catch(() => undefined);
   const credentialsPath = path.resolve(process.cwd(), "../../.data/dev-credentials.json");
   await mkdir(path.dirname(credentialsPath), { recursive: true });
-  await writeFile(credentialsPath, JSON.stringify({ note: "Local demo only. Never use these anywhere else.", password: DEMO_PASSWORD, staff: staffSecrets }, null, 2));
+  await writeFile(credentialsPath, JSON.stringify({ note: "Demo accounts only. Never use these anywhere else.", password: DEMO_PASSWORD, staff: staffSecrets }, null, 2));
 
   await owner.end();
   await closeDb();
   console.log(`
-[seed] Done. Demo accounts (password for all: ${DEMO_PASSWORD})
+[seed] Done. Demo accounts (password for all: ${CUSTOM_PASSWORD ? "the AFTERCLASS_DEMO_PASSWORD you set; also saved in .data/dev-credentials.json" : DEMO_PASSWORD})
 
   Students   alex@${DOMAIN}  priya@${DOMAIN}  tom@${DOMAIN}  lina@${DOMAIN}
   Talent     maya@${DOMAIN}  sam@${DOMAIN}  aisha@${DOMAIN}  leo@${DOMAIN}  noah@${DOMAIN}  zara@${DOMAIN}

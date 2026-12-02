@@ -24,6 +24,10 @@ npm run dev:worker     # second terminal: outbox, reminders, expiry, notificatio
 - Optional: `docker compose --profile mail up -d` (Mailpit) and `--profile automation up -d` (n8n).
 - Mobile: `npm run dev:mobile`, with `EXPO_PUBLIC_API_URL` pointing at an address the device can reach. See `apps/mobile/README.md`.
 
+## 1a. Staging on a single VPS
+
+A ready-made Docker stack is in `deploy/staging/` — see `deploy/staging/README.md`.
+
 ## 2. Components to host
 
 | Component | What it is | Notes |

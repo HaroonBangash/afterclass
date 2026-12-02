@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+**/.next
+.git
+.data
+.env
+.env.*
+!.env.example
+apps/mobile
+tests
+automations
+docs
+AfterClass_*
+**/.expo
+deploy/staging/.env
