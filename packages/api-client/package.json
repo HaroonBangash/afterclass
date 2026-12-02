@@ -1,0 +1,18 @@
+{
+  "name": "@afterclass/api-client",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Typed HTTP client for the AfterClass v1 API. Used by the mobile app and by browser code; contains no secrets and no server-only imports.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@afterclass/core": "*"
+  }
+}

@@ -1,0 +1,53 @@
+/*
+ * AfterClass design tokens as a Tailwind v4 theme.
+ * Mirrors packages/design-tokens/src/index.ts — a test fails if the two drift apart.
+ * Import this once from the web app's global stylesheet, after `@import "tailwindcss"`.
+ */
+@theme {
+  /* Brand palette */
+  --color-grape: #6845DB;
+  --color-lime: #D9F76C;
+  --color-peach: #FF897D;
+  --color-blue: #BDE7FA;
+  --color-canvas: #FFFDF7;
+  --color-ink: #25213D;
+  --color-lavender: #E7DDFB;
+  --color-muted-ink: #625D74;
+
+  /* Derived tones */
+  --color-grape-deep: #4F31B8;
+  --color-grape-wash: #F4F0FE;
+  --color-white: #FFFFFF;
+  --color-line: #E4DEEE;
+  --color-line-strong: #8F88A6;
+  --color-lime-soft: #F1FBC8;
+  --color-peach-soft: #FFE3DF;
+  --color-blue-soft: #E3F5FD;
+  --color-success-ink: #1E5F33;
+  --color-warning-ink: #7A4A00;
+  --color-warning-soft: #FFF0CF;
+  --color-danger-ink: #A81F2B;
+  --color-danger-soft: #FDE7E4;
+  --color-info-ink: #0F4C68;
+
+  /* Typography. The font variables are set by next/font in the root layout. */
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Corners */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* The one sticker shadow: flat ink offset, no blur. */
+  --shadow-sticker: 3px 3px 0 0 #25213D;
+  --shadow-sticker-sm: 2px 2px 0 0 #25213D;
+
+  /* Layout */
+  --container-content: 1200px;
+  --container-reading: 680px;
+
+  /* Motion */
+  --ease-brand: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

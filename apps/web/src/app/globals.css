@@ -1,0 +1,347 @@
+@import "tailwindcss";
+@import "@afterclass/design-tokens/tokens.css";
+
+@source "../../../../packages/core/src";
+
+/*
+ * AfterClass web design system — base layer and the handful of component
+ * classes that every surface shares. Everything else is utilities in markup.
+ *
+ * House rules (CLAUDE.md §Design):
+ *   flat colour, no gradients, no blur, no soft drop shadows;
+ *   the only shadow is the flat "sticker" offset, on primary calls to action and hero stickers;
+ *   pills are for status labels only — buttons and inputs use 12px corners;
+ *   every interactive element is at least 44px tall and has a visible focus ring.
+ */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  /* One focus treatment everywhere: a deep-grape ring that clears the element. */
+  :focus-visible {
+    outline: 3px solid var(--color-grape-deep);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* ── Buttons ─────────────────────────────────────────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.625rem 1.125rem;
+    border-radius: var(--radius-md);
+    border: 1.5px solid transparent;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      transform 120ms var(--ease-brand),
+      box-shadow 120ms var(--ease-brand),
+      background-color 120ms var(--ease-brand);
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .btn-primary {
+    background: var(--color-grape);
+    color: var(--color-white);
+    border-color: var(--color-ink);
+    box-shadow: var(--shadow-sticker);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-grape-deep);
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 0 var(--color-ink);
+  }
+
+  .btn-lime {
+    background: var(--color-lime);
+    color: var(--color-ink);
+    border-color: var(--color-ink);
+    box-shadow: var(--shadow-sticker);
+  }
+  .btn-lime:hover:not(:disabled) {
+    background: #cdee55;
+  }
+  .btn-lime:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 0 var(--color-ink);
+  }
+
+  .btn-secondary {
+    background: var(--color-white);
+    color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--color-lavender);
+  }
+
+  .btn-quiet {
+    background: transparent;
+    color: var(--color-grape-deep);
+    padding-inline: 0.75rem;
+  }
+  .btn-quiet:hover:not(:disabled) {
+    background: var(--color-grape-wash);
+  }
+
+  .btn-danger {
+    background: var(--color-white);
+    color: var(--color-danger-ink);
+    border-color: var(--color-danger-ink);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: var(--color-danger-soft);
+  }
+
+  .btn-sm {
+    min-height: 36px;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  /* ── Form controls ───────────────────────────────────────────────────── */
+  .field-label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    margin-bottom: 0.375rem;
+  }
+  .field-hint {
+    color: var(--color-muted-ink);
+    font-size: 0.875rem;
+    margin-top: 0.375rem;
+  }
+  .field-error {
+    color: var(--color-danger-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-top: 0.375rem;
+  }
+  .input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.625rem 0.875rem;
+    background: var(--color-white);
+    color: var(--color-ink);
+    border: 1.5px solid var(--color-line-strong);
+    border-radius: var(--radius-md);
+    font: inherit;
+    line-height: 1.4;
+  }
+  .input::placeholder {
+    color: #8a849c;
+  }
+  .input:hover {
+    border-color: var(--color-ink);
+  }
+  .input[aria-invalid="true"] {
+    border-color: var(--color-danger-ink);
+    background: var(--color-danger-soft);
+  }
+  textarea.input {
+    min-height: 120px;
+    resize: vertical;
+  }
+  select.input {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%2325213D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.875rem center;
+    padding-right: 2.5rem;
+  }
+  .check {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    accent-color: var(--color-grape);
+  }
+
+  /* ── Surfaces ────────────────────────────────────────────────────────── */
+  .card {
+    background: var(--color-white);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+  }
+  .card-ink {
+    background: var(--color-white);
+    border: 1.5px solid var(--color-ink);
+    border-radius: var(--radius-lg);
+  }
+  .sticker {
+    border: 1.5px solid var(--color-ink);
+    box-shadow: var(--shadow-sticker);
+  }
+
+  /* ── Status label: the one place a pill shape is used ────────────────── */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.1875rem 0.625rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  /* ── Text helpers ────────────────────────────────────────────────────── */
+  .eyebrow {
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .link {
+    color: var(--color-grape-deep);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+  }
+  .link:hover {
+    color: var(--color-ink);
+  }
+  .prose-afterclass > * + * {
+    margin-top: 1rem;
+  }
+  .prose-afterclass h2 {
+    font-size: 1.5rem;
+    margin-top: 2.5rem;
+  }
+  .prose-afterclass h3 {
+    font-size: 1.125rem;
+    margin-top: 1.75rem;
+  }
+  .prose-afterclass ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  .prose-afterclass ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+  .prose-afterclass li + li {
+    margin-top: 0.375rem;
+  }
+  .prose-afterclass a {
+    color: var(--color-grape-deep);
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  /* Hand-drawn underline used under one word per headline, never more. */
+  .squiggle {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 14 2, 22 12, 34 6 S 54 2, 66 7 S 88 11, 100 5 S 114 4, 118 7' fill='none' stroke='%23D9F76C' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 100% 0.32em;
+    background-position: 0 100%;
+    padding-bottom: 0.12em;
+  }
+  .squiggle-peach {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 14 2, 22 12, 34 6 S 54 2, 66 7 S 88 11, 100 5 S 114 4, 118 7' fill='none' stroke='%23FF897D' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+
+  .skeleton {
+    background: var(--color-lavender);
+    border-radius: var(--radius-sm);
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes float-a {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--tilt, 0deg));
+  }
+  50% {
+    transform: translateY(-6px) rotate(var(--tilt, 0deg));
+  }
+}
+
+.float-slow {
+  animation: float-a 6s ease-in-out infinite;
+}
+
+/* Printable receipts and invoices. */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}

@@ -1,0 +1,56 @@
+# Local development services for AfterClass.
+# Nothing here is production configuration: credentials are throwaway local defaults.
+#
+#   npm run db:up            start PostgreSQL only (all the app needs)
+#   docker compose --profile mail up -d         add Mailpit (SMTP inbox at http://localhost:8025)
+#   docker compose --profile automation up -d   add n8n (http://localhost:5678)
+
+name: afterclass
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: afterclass_owner
+      POSTGRES_PASSWORD: local_owner_password
+      POSTGRES_DB: afterclass
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - afterclass_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U afterclass_owner -d afterclass"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:latest
+    profiles: ["mail"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+  n8n:
+    image: n8nio/n8n:2.1.4
+    profiles: ["automation"]
+    restart: unless-stopped
+    environment:
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      # n8n reads the shared signing secret from its environment, never from a workflow file.
+      AFTERCLASS_AUTOMATION_SIGNING_SECRET: ${AUTOMATION_SIGNING_SECRET:-local_automation_signing_secret_change_me}
+      AFTERCLASS_API_BASE_URL: http://host.docker.internal:3000/api/v1
+    ports:
+      - "127.0.0.1:5678:5678"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - afterclass_n8n:/home/node/.n8n
+
+volumes:
+  afterclass_pg:
+  afterclass_n8n:

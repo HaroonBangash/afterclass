@@ -1,0 +1,110 @@
+{
+  "name": "AfterClass 04 \u00e2\u20ac\u201d Error monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Automation error monitor\nSet this as the **Error Workflow** in the settings of workflows 01\u00e2\u20ac\u201c03.\nIt reports the failing workflow's name and error message to AfterClass (scope `errors:write`) so operations can see it.\nDo not include execution data in the message: it may contain personal data.",
+        "height": 300,
+        "width": 460
+      },
+      "id": "a35f5e0b-0e7a-51ed-9350-632e1899d64f",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -360
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f7a0f331-297a-5368-b2ed-c12eb2fcded4",
+      "name": "On any workflow error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.AFTERCLASS_API_BASE_URL }}/automation/errors",
+        "options": {
+          "timeout": 15000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.AFTERCLASS_AUTOMATION_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"workflow\": ($json.workflow.name || \"unknown\").slice(0, 120), \"message\": (($json.execution.error && $json.execution.error.message) || \"Unknown error\").slice(0, 500) } }}"
+      },
+      "id": "459f54f2-86be-506a-9c56-112680e4aa5d",
+      "name": "Report to AfterClass",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -480,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "407731a5-6a92-5f11-a1a3-63168d121a60",
+      "name": "Alert owner (placeholder)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        0
+      ],
+      "notes": "REPLACE ME: notify whoever owns automation. The failure is also listed in Operations \u00e2\u2020\u2019 Automation.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "On any workflow error": {
+      "main": [
+        [
+          {
+            "node": "Report to AfterClass",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report to AfterClass": {
+      "main": [
+        [
+          {
+            "node": "Alert owner (placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "id": "41522b2330325074",
+  "versionId": "8185ec56-e2fd-5547-8296-b0dbb705907e",
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

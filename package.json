@@ -1,0 +1,42 @@
+{
+  "name": "afterclass",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "AfterClass — community-led student services ecosystem (web, mobile, shared backend).",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @afterclass/web",
+    "dev:web": "npm run dev -w @afterclass/web",
+    "dev:mobile": "npm run start -w @afterclass/mobile",
+    "dev:worker": "npm run worker -w @afterclass/server",
+    "dev:totp": "npm run totp -w @afterclass/server --",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run migrate -w @afterclass/server",
+    "db:seed": "npm run seed -w @afterclass/server",
+    "db:reset": "npm run reset -w @afterclass/server",
+    "staff:create": "npm run staff:create -w @afterclass/server --",
+    "build": "npm run build -w @afterclass/web",
+    "start": "npm run start -w @afterclass/web",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2",
+    "@playwright/test": "^1.65.1"
+  }
+}

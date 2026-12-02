@@ -1,0 +1,217 @@
+{
+  "name": "AfterClass 02 \u00e2\u20ac\u201d Weekly management report",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Weekly management report\nPulls aggregate metrics from the scoped automation API and composes a plain-text scorecard.\n\n**Set up**: n8n env `AFTERCLASS_API_BASE_URL` (e.g. https://app.example.com/api/v1) and `AFTERCLASS_AUTOMATION_API_KEY` (create in Operations \u00e2\u2020\u2019 Automation with scopes `metrics:read`, `queues:read`, `community:read`). Replace the placeholder with your delivery node.",
+        "height": 300,
+        "width": 460
+      },
+      "id": "a35f5e0b-0e7a-51ed-9350-632e1899d64f",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "36c04ca3-9f4c-5379-83f5-2b5762e141d2",
+      "name": "Every Monday 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.AFTERCLASS_API_BASE_URL }}/automation/metrics/weekly",
+        "options": {
+          "timeout": 15000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.AFTERCLASS_AUTOMATION_API_KEY }}"
+            }
+          ]
+        }
+      },
+      "id": "2efcc408-5b20-5bbb-8a99-a8212b7cfce2",
+      "name": "Weekly scorecard",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -480,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.AFTERCLASS_API_BASE_URL }}/automation/queues",
+        "options": {
+          "timeout": 15000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.AFTERCLASS_AUTOMATION_API_KEY }}"
+            }
+          ]
+        }
+      },
+      "id": "96d4cca6-b4fe-5220-869d-29b61d09f90d",
+      "name": "Queue depths",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.AFTERCLASS_API_BASE_URL }}/automation/community/summary",
+        "options": {
+          "timeout": 15000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.AFTERCLASS_AUTOMATION_API_KEY }}"
+            }
+          ]
+        }
+      },
+      "id": "02814ce3-00b9-583b-bb2e-77979ad25e52",
+      "name": "Community summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -480,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $('Weekly scorecard').first().json.data;\nconst queues = $('Queue depths').first().json.data;\nconst groups = $('Community summary').first().json.data;\nconst pounds = (minor) => '\u00c2\u00a3' + (Number(minor || 0) / 100).toFixed(2);\nconst matchable = Number(s.matchable_requests || 0);\nconst matchRate = matchable > 0 ? Math.round((Number(s.matched_within_24h) / matchable) * 100) + '%' : 'not enough data yet';\nconst lines = [\n  `AfterClass weekly scorecard \u00e2\u20ac\u201d week ending ${s.week_ending}`,\n  '',\n  `New members: ${s.new_members}`,\n  `Qualified requests: ${s.qualified_requests} \u00c2\u00b7 matched within 24h: ${matchRate} (target 70%)`,\n  `Paid bookings: ${s.paid_bookings} \u00c2\u00b7 completed: ${s.completed_bookings}`,\n  `GMV: ${pounds(s.gmv_minor)} \u00c2\u00b7 platform fees: ${pounds(s.platform_fees_minor)}`,\n  `Disputes opened: ${s.disputes_opened} \u00c2\u00b7 open cases: ${s.open_cases} \u00c2\u00b7 finance exceptions: ${s.open_finance_exceptions}`,\n  `Verified talent: ${s.verified_talent} \u00c2\u00b7 approved partners: ${s.approved_partners}`,\n  '',\n  'Queues: ' + queues.filter((q) => q.depth > 0).map((q) => `${q.queue} ${q.depth}`).join(', ') || 'all clear',\n  'Community: ' + groups.map((g) => `${g.group} ${g.posts_7d} posts / ${g.replies_7d} replies`).join('; '),\n  '',\n  'Aggregates only. Figures from the simulated payment provider are test data until launch.',\n];\nreturn [{ json: { subject: `AfterClass weekly scorecard \u00e2\u20ac\u201d ${s.week_ending}`, text: lines.join('\\n') } }];"
+      },
+      "id": "5f9deed5-220b-52c4-9258-9184c6314449",
+      "name": "Compose report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -200,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d542879c-7e79-5d76-b36a-54fc2568a835",
+      "name": "Send report (placeholder)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        60,
+        0
+      ],
+      "notes": "REPLACE ME with an Email or chat node. Use {{$json.subject}} and {{$json.text}}. Add your own credentials in n8n; none are stored in this template.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Every Monday 08:00": {
+      "main": [
+        [
+          {
+            "node": "Weekly scorecard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly scorecard": {
+      "main": [
+        [
+          {
+            "node": "Queue depths",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queue depths": {
+      "main": [
+        [
+          {
+            "node": "Community summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Community summary": {
+      "main": [
+        [
+          {
+            "node": "Compose report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose report": {
+      "main": [
+        [
+          {
+            "node": "Send report (placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "id": "e32227163f61569c",
+  "versionId": "349f9b5b-01fe-5149-9d60-bbcc8be31c85",
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

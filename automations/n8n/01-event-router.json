@@ -1,0 +1,492 @@
+{
+  "name": "AfterClass 01 \u00e2\u20ac\u201d Event router",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AfterClass event router\nReceives signed domain events from the AfterClass outbox.\n\n**Set up**\n1. n8n env: `AFTERCLASS_AUTOMATION_SIGNING_SECRET` (same value as the app's `AUTOMATION_SIGNING_SECRET`) and `NODE_FUNCTION_ALLOW_BUILTIN=crypto`.\n2. Activate, copy the production webhook URL into the app's `AUTOMATION_WEBHOOK_URL`.\n3. Replace each placeholder with your CRM / chat / email nodes.\n\nEvents are at-least-once: this workflow de-duplicates on `event_id`. Payloads contain ids and aggregates only.",
+        "height": 300,
+        "width": 460
+      },
+      "id": "a35f5e0b-0e7a-51ed-9350-632e1899d64f",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "afterclass-events",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "739145e0-7edc-5b25-bcee-fbe3ab9909d7",
+      "name": "AfterClass events",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -720,
+        0
+      ],
+      "webhookId": "afterclass-events"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Verifies the AfterClass signature over the RAW request body, rejects stale or replayed events.\n// Requires on the n8n host:  NODE_FUNCTION_ALLOW_BUILTIN=crypto\n// Secret comes from the environment (AFTERCLASS_AUTOMATION_SIGNING_SECRET), never from this workflow.\nconst crypto = require('crypto');\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst raw = Buffer.from(item.binary.data.data, 'base64').toString('utf8');\nconst header = headers['x-afterclass-signature'] || '';\nconst parts = Object.fromEntries(header.split(',').map((p) => p.split('=').map((s) => s.trim())));\nconst timestamp = Number(parts.t);\nif (!Number.isInteger(timestamp) || !parts.v1) throw new Error('Missing or malformed signature');\nif (Math.abs(Math.floor(Date.now() / 1000) - timestamp) > 300) throw new Error('Signature timestamp outside tolerance');\nconst expected = crypto.createHmac('sha256', $env.AFTERCLASS_AUTOMATION_SIGNING_SECRET).update(`${timestamp}.${raw}`).digest('hex');\nconst a = Buffer.from(expected);\nconst b = Buffer.from(parts.v1);\nif (a.length !== b.length || !crypto.timingSafeEqual(a, b)) throw new Error('Signature mismatch');\n\nconst event = JSON.parse(raw);\n// De-duplicate on event_id (delivery is at-least-once). Keeps the last 2,000 ids.\nconst store = $getWorkflowStaticData('global');\nstore.seen = store.seen || [];\nif (store.seen.includes(event.event_id)) return [{ json: { ...event, duplicate: true } }];\nstore.seen.push(event.event_id);\nif (store.seen.length > 2000) store.seen = store.seen.slice(-2000);\nreturn [{ json: { ...event, duplicate: false } }];"
+      },
+      "id": "de21b90b-5e33-59e1-892b-a2d9f623b4ba",
+      "name": "Verify signature and de-duplicate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"received\": true, \"event_id\": $json.event_id } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "717052fe-8245-5cea-ac38-8fccf6e5b80c",
+      "name": "Acknowledge",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "dup",
+              "leftValue": "={{ $json.duplicate }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dc83c793-c603-50ec-9511-496dfb5d02d0",
+      "name": "Skip duplicates",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "r0",
+                    "leftValue": "={{ [\"account.registered\", \"account.email_verified\", \"talent.application_submitted\", \"talent.approved\", \"talent.rejected\", \"partner.application_submitted\", \"partner.approved\", \"partner.rejected\"].includes($json.event_type) }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Onboarding and CRM"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "r1",
+                    "leftValue": "={{ [\"request.submitted\", \"request.approved\", \"request.clarification_needed\", \"request.rejected\", \"proposal.submitted\", \"proposal.approved\", \"proposal.selected\", \"booking.confirmed\", \"booking.scheduled\", \"booking.delivered\", \"booking.cancelled\"].includes($json.event_type) }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Marketplace activity"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "r2",
+                    "leftValue": "={{ [\"session.reminder_due\"].includes($json.event_type) }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Session reminders"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "r3",
+                    "leftValue": "={{ [\"booking.completed\", \"review.submitted\"].includes($json.event_type) }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Feedback and retention"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "r4",
+                    "leftValue": "={{ [\"dispute.opened\", \"dispute.resolved\", \"payment.exception\", \"payout.failed\", \"case.opened\", \"community.report_filed\", \"support.ticket_opened\"].includes($json.event_type) }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Escalations"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "r5",
+                    "leftValue": "={{ [\"payment.captured\", \"payment.failed\", \"payment.refunded\", \"payout.paid\"].includes($json.event_type) }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Finance records"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "r6",
+                    "leftValue": "={{ [\"weekly.metrics_ready\"].includes($json.event_type) }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Reporting"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "id": "86c28386-1a4e-5033-ba3b-e487b44a1b26",
+      "name": "Route by event type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "608c2ef6-0239-5279-911f-00fa7763b5c7",
+      "name": "Onboarding and CRM (placeholder)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        520,
+        -360
+      ],
+      "notes": "REPLACE ME: upsert the account or organisation in your CRM. Events carry ids only; marketing_consent is on account.registered. Never add someone to marketing without it.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {},
+      "id": "556f1566-089f-518a-82f2-ae2c92200b62",
+      "name": "Marketplace activity (placeholder)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        520,
+        -240
+      ],
+      "notes": "REPLACE ME: optional operational logging. AfterClass already sends the in-app and email notifications for these events.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {},
+      "id": "4a32bdb3-637e-52f5-88d3-a89758d56956",
+      "name": "Session reminders (placeholder)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        520,
+        -120
+      ],
+      "notes": "REPLACE ME: optional extra reminder channel. Use booking_id/session_id; AfterClass already notifies both parties 24 hours ahead.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {},
+      "id": "8f63e2a4-8047-5a90-9b0f-6eb035b5597d",
+      "name": "Feedback and retention (placeholder)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        520,
+        0
+      ],
+      "notes": "REPLACE ME: e.g. wait 24 hours, then prompt for feedback. For re-engagement use GET /automation/retention/candidates (marketing-consented contacts only).",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {},
+      "id": "fe5eeaaa-8158-596a-aea3-ffd7b07f41fc",
+      "name": "Escalations (placeholder)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        520,
+        120
+      ],
+      "notes": "REPLACE ME: post to your on-call channel. Payload has case/exception ids and severity only. Decisions are made by staff in the operations console, never here.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {},
+      "id": "3cd0e5f0-9a81-503b-abaa-ce25e85a4eea",
+      "name": "Finance records (placeholder)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        520,
+        240
+      ],
+      "notes": "REPLACE ME: mirror to accounting. Read-only: automation must not mutate payments, refunds or payouts.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {},
+      "id": "fe99dd03-b715-5fb7-b97e-138c3a66a7f2",
+      "name": "Reporting (placeholder)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        520,
+        360
+      ],
+      "notes": "REPLACE ME: or disable this branch and use the scheduled weekly report workflow (02).",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "AfterClass events": {
+      "main": [
+        [
+          {
+            "node": "Verify signature and de-duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify signature and de-duplicate": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acknowledge": {
+      "main": [
+        [
+          {
+            "node": "Skip duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip duplicates": {
+      "main": [
+        [
+          {
+            "node": "Route by event type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by event type": {
+      "main": [
+        [
+          {
+            "node": "Onboarding and CRM (placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marketplace activity (placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Session reminders (placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Feedback and retention (placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Escalations (placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Finance records (placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reporting (placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "id": "017d2c2eeb4b542e",
+  "versionId": "b2dac035-0e28-5735-877e-81870488450e",
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

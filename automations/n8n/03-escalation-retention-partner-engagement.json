@@ -1,0 +1,324 @@
+{
+  "name": "AfterClass 03 \u00e2\u20ac\u201d Escalation, retention and partner engagement",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Operations: escalation, retention, partner engagement\nScheduled reads from the scoped automation API.\n\n**Scopes needed** on the API key: `queues:read`, `retention:read`, `partners:read`.\n`retention:read` returns contact details for marketing-consented members only \u00e2\u20ac\u201d treat that key as sensitive.\nNothing here writes to AfterClass.",
+        "height": 300,
+        "width": 460
+      },
+      "id": "a35f5e0b-0e7a-51ed-9350-632e1899d64f",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "aa54a097-b5c0-5e38-a38d-f9145ab3e321",
+      "name": "Every hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -720,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.AFTERCLASS_API_BASE_URL }}/automation/queues",
+        "options": {
+          "timeout": 15000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.AFTERCLASS_AUTOMATION_API_KEY }}"
+            }
+          ]
+        }
+      },
+      "id": "96d4cca6-b4fe-5220-869d-29b61d09f90d",
+      "name": "Queue depths",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -480,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Thresholds in minutes before a queue is considered stale. Tune to your staffing.\nconst limits = { verification: 2880, request_review: 1440, proposal_review: 720, moderation: 240, support: 480, financial_cases: 1440, finance_exceptions: 240, outbox: 30 };\nconst stale = $input.first().json.data.filter((q) => q.depth > 0 && q.oldest_minutes !== null && q.oldest_minutes > (limits[q.queue] ?? 1440));\nreturn stale.map((q) => ({ json: { queue: q.queue, depth: q.depth, oldest_hours: Math.round(q.oldest_minutes / 60), text: `AfterClass queue \"${q.queue}\" has ${q.depth} waiting; oldest ${Math.round(q.oldest_minutes / 60)}h.` } }));"
+      },
+      "id": "3367e823-0e62-5893-9855-0b0b6a1c0467",
+      "name": "Find stale queues",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        -160
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "66b18aee-4b20-57e3-85ff-8e589d0d17a8",
+      "name": "Escalate (placeholder)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        20,
+        -160
+      ],
+      "notes": "REPLACE ME: alert the owning team. This only reports queue age; staff decide every case in the operations console.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "711c96e5-eca4-5ccf-b75b-ec2c2f5fe3eb",
+      "name": "Every day 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -720,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.AFTERCLASS_API_BASE_URL }}/automation/retention/candidates",
+        "options": {
+          "timeout": 15000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.AFTERCLASS_AUTOMATION_API_KEY }}"
+            }
+          ]
+        }
+      },
+      "id": "a3773787-0821-5c0c-b064-371cd242a42b",
+      "name": "Retention candidates",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -480,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.first().json.data.contactable.map((c) => ({ json: c }));"
+      },
+      "id": "e133ed5a-45c0-54c7-8532-1a53254aeeb4",
+      "name": "One item per contact",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d13e5959-ca17-5fc9-ad30-e81884a8af9b",
+      "name": "Re-engagement message (placeholder)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        20,
+        40
+      ],
+      "notes": "REPLACE ME: send a gentle check-in. This list contains ONLY people who opted in to marketing. Include an unsubscribe link and never imply grades or outcomes.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.AFTERCLASS_API_BASE_URL }}/automation/partners/engagement",
+        "options": {
+          "timeout": 15000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.AFTERCLASS_AUTOMATION_API_KEY }}"
+            }
+          ]
+        }
+      },
+      "id": "c5b73b6b-3b35-56c8-aaa4-1973dd2a629d",
+      "name": "Partner engagement",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -480,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.first().json.data.filter((p) => p.days_since_last_booking === null || p.days_since_last_booking > 30).map((p) => ({ json: p }));"
+      },
+      "id": "ddbb4c2d-95af-55ca-9394-b5caf06603b0",
+      "name": "Quiet partners",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "4f42c07c-68aa-59c1-8fba-6568bc55d1d9",
+      "name": "Partner check-in task (placeholder)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        20,
+        200
+      ],
+      "notes": "REPLACE ME: create a task for the partnerships owner. Organisation ids only; look the account up in the operations console.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Every hour": {
+      "main": [
+        [
+          {
+            "node": "Queue depths",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queue depths": {
+      "main": [
+        [
+          {
+            "node": "Find stale queues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find stale queues": {
+      "main": [
+        [
+          {
+            "node": "Escalate (placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every day 09:00": {
+      "main": [
+        [
+          {
+            "node": "Retention candidates",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Partner engagement",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retention candidates": {
+      "main": [
+        [
+          {
+            "node": "One item per contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per contact": {
+      "main": [
+        [
+          {
+            "node": "Re-engagement message (placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Partner engagement": {
+      "main": [
+        [
+          {
+            "node": "Quiet partners",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quiet partners": {
+      "main": [
+        [
+          {
+            "node": "Partner check-in task (placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "id": "e8d2fea4e86d55f0",
+  "versionId": "2a0074e5-76f8-5b3b-9881-f1892c7d85dc",
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,60 @@
+# dependencies
+node_modules/
+
+# builds and caches
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.turbo/
+.expo/
+web-build/
+expo-env.d.ts
+next-env.d.ts
+
+# generated native projects (Expo continuous native generation)
+apps/mobile/ios/
+apps/mobile/android/
+
+# environment and secrets — never commit real values
+.env
+.env.*
+!.env.example
+
+# local development state
+.data/
+.local/
+storage/
+playwright-report/
+test-results/
+tests/e2e/.artifacts/
+
+# signing material
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+
+# editors and OS
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# logs
+npm-debug.log*
+*.log
+
+# Office lock files for the business documents kept at the repository root
+~$*
+
+# Original business documents stay on the owner's machine, not in the repository
+/AfterClass_*.docx
+/AfterClass_*.xlsx
+/AfterClass_*.html
+/AfterClass_*.sql
