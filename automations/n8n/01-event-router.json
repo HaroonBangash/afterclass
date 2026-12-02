@@ -1,5 +1,5 @@
 {
-  "name": "AfterClass 01 \u00e2\u20ac\u201d Event router",
+  "name": "AfterClass 01 â€” Event router",
   "nodes": [
     {
       "parameters": {
@@ -37,7 +37,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Verifies the AfterClass signature over the RAW request body, rejects stale or replayed events.\n// Requires on the n8n host:  NODE_FUNCTION_ALLOW_BUILTIN=crypto\n// Secret comes from the environment (AFTERCLASS_AUTOMATION_SIGNING_SECRET), never from this workflow.\nconst crypto = require('crypto');\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst raw = Buffer.from(item.binary.data.data, 'base64').toString('utf8');\nconst header = headers['x-afterclass-signature'] || '';\nconst parts = Object.fromEntries(header.split(',').map((p) => p.split('=').map((s) => s.trim())));\nconst timestamp = Number(parts.t);\nif (!Number.isInteger(timestamp) || !parts.v1) throw new Error('Missing or malformed signature');\nif (Math.abs(Math.floor(Date.now() / 1000) - timestamp) > 300) throw new Error('Signature timestamp outside tolerance');\nconst expected = crypto.createHmac('sha256', $env.AFTERCLASS_AUTOMATION_SIGNING_SECRET).update(`${timestamp}.${raw}`).digest('hex');\nconst a = Buffer.from(expected);\nconst b = Buffer.from(parts.v1);\nif (a.length !== b.length || !crypto.timingSafeEqual(a, b)) throw new Error('Signature mismatch');\n\nconst event = JSON.parse(raw);\n// De-duplicate on event_id (delivery is at-least-once). Keeps the last 2,000 ids.\nconst store = $getWorkflowStaticData('global');\nstore.seen = store.seen || [];\nif (store.seen.includes(event.event_id)) return [{ json: { ...event, duplicate: true } }];\nstore.seen.push(event.event_id);\nif (store.seen.length > 2000) store.seen = store.seen.slice(-2000);\nreturn [{ json: { ...event, duplicate: false } }];"
+        "jsCode": "// Verifies the AfterClass signature over the RAW request body and rejects stale or replayed events.\n// Requires on the n8n host:  NODE_FUNCTION_ALLOW_BUILTIN=crypto  and  N8N_BLOCK_ENV_ACCESS_IN_NODE=false\n// Secret comes from the environment (AFTERCLASS_AUTOMATION_SIGNING_SECRET), never from this workflow.\n// This node never throws: an invalid request must be ANSWERED with 401 so the sender retries or\n// dead-letters it. (A thrown error makes n8n reply 200 with an empty body.)\nconst crypto = require('crypto');\nconst reject = (reason) => [{ json: { valid: false, reason } }];\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst secret = $env.AFTERCLASS_AUTOMATION_SIGNING_SECRET;\nif (!secret) return reject('Signing secret is not configured on the n8n host');\nif (!item.binary || !item.binary.data) return reject('Missing request body');\nconst raw = Buffer.from(item.binary.data.data, 'base64').toString('utf8');\nconst header = String(headers['x-afterclass-signature'] || '');\nconst parts = Object.fromEntries(header.split(',').map((p) => p.split('=').map((s) => s.trim())));\nconst timestamp = Number(parts.t);\nif (!Number.isInteger(timestamp) || !parts.v1) return reject('Missing or malformed signature');\nif (Math.abs(Math.floor(Date.now() / 1000) - timestamp) > 300) return reject('Signature timestamp outside tolerance');\nconst expected = crypto.createHmac('sha256', secret).update(`${timestamp}.${raw}`).digest('hex');\nconst a = Buffer.from(expected);\nconst b = Buffer.from(String(parts.v1));\nif (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return reject('Signature mismatch');\n\nlet event;\ntry { event = JSON.parse(raw); } catch (e) { return reject('Body is not JSON'); }\nif (!event || typeof event.event_id !== 'string' || typeof event.event_type !== 'string') return reject('Not an AfterClass event envelope');\n// De-duplicate on event_id (delivery is at-least-once). Keeps the last 2,000 ids.\nconst store = $getWorkflowStaticData('global');\nstore.seen = store.seen || [];\nif (store.seen.includes(event.event_id)) return [{ json: { ...event, valid: true, duplicate: true } }];\nstore.seen.push(event.event_id);\nif (store.seen.length > 2000) store.seen = store.seen.slice(-2000);\nreturn [{ json: { ...event, valid: true, duplicate: false } }];"
       },
       "id": "de21b90b-5e33-59e1-892b-a2d9f623b4ba",
       "name": "Verify signature and de-duplicate",
@@ -61,7 +61,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        -240,
+        -20,
         0
       ]
     },
@@ -94,7 +94,7 @@
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
       "position": [
-        0,
+        220,
         0
       ]
     },
@@ -281,7 +281,7 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        240,
+        460,
         0
       ]
     },
@@ -292,7 +292,7 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        520,
+        740,
         -360
       ],
       "notes": "REPLACE ME: upsert the account or organisation in your CRM. Events carry ids only; marketing_consent is on account.registered. Never add someone to marketing without it.",
@@ -305,7 +305,7 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        520,
+        740,
         -240
       ],
       "notes": "REPLACE ME: optional operational logging. AfterClass already sends the in-app and email notifications for these events.",
@@ -318,7 +318,7 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        520,
+        740,
         -120
       ],
       "notes": "REPLACE ME: optional extra reminder channel. Use booking_id/session_id; AfterClass already notifies both parties 24 hours ahead.",
@@ -331,7 +331,7 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        520,
+        740,
         0
       ],
       "notes": "REPLACE ME: e.g. wait 24 hours, then prompt for feedback. For re-engagement use GET /automation/retention/candidates (marketing-consented contacts only).",
@@ -344,7 +344,7 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        520,
+        740,
         120
       ],
       "notes": "REPLACE ME: post to your on-call channel. Payload has case/exception ids and severity only. Decisions are made by staff in the operations console, never here.",
@@ -357,7 +357,7 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        520,
+        740,
         240
       ],
       "notes": "REPLACE ME: mirror to accounting. Read-only: automation must not mutate payments, refunds or payouts.",
@@ -370,11 +370,61 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        520,
+        740,
         360
       ],
       "notes": "REPLACE ME: or disable this branch and use the scheduled weekly report workflow (02).",
       "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "valid",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cbd1ca8a-49c7-43e1-87a6-6df6ee6d9d14",
+      "name": "Signature valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"received\": false, \"error\": $json.reason } }}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "5ed82639-da90-40af-8d6c-5e10c972a319",
+      "name": "Reject (401)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -40,
+        220
+      ]
     }
   ],
   "connections": {
@@ -393,7 +443,7 @@
       "main": [
         [
           {
-            "node": "Acknowledge",
+            "node": "Signature valid?",
             "type": "main",
             "index": 0
           }
@@ -469,6 +519,24 @@
         [
           {
             "node": "Reporting (placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature valid?": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject (401)",
             "type": "main",
             "index": 0
           }

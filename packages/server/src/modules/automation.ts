@@ -77,12 +77,22 @@ const httpSender: EventSender = async (url, body, headers) => {
     signal: AbortSignal.timeout(10_000),
     redirect: "error",
   });
-  return { ok: response.ok, status: response.status };
+  if (!response.ok) return { ok: false, status: response.status };
+  // A 2xx alone is not an acknowledgement: n8n answers 200 with an empty body when a workflow
+  // fails before its respond node. The receiver must say it took the event.
+  const text = (await response.text().catch(() => "")).slice(0, 2000);
+  let received = false;
+  try {
+    received = (JSON.parse(text) as { received?: unknown }).received === true;
+  } catch {
+    received = false;
+  }
+  return { ok: received, status: response.status };
 };
 
 /**
  * Claims a batch of ready events under a lease and delivers each one. An event
- * is marked delivered only after the receiver acknowledges with a 2xx. With no
+ * is marked delivered only after the receiver answers 2xx with `{"received": true}`. With no
  * webhook configured, events simply wait in the outbox.
  */
 export async function dispatchOutbox(options: { limit?: number; sender?: EventSender } = {}): Promise<{ delivered: number; failed: number; deadLettered: number }> {
@@ -113,7 +123,7 @@ export async function dispatchOutbox(options: { limit?: number; sender?: EventSe
         [AUTOMATION_EVENT_ID_HEADER]: row.id,
         [AUTOMATION_TIMESTAMP_HEADER]: String(timestamp),
       });
-      if (!result.ok) error = `Receiver responded ${result.status}`;
+      if (!result.ok) error = result.status >= 200 && result.status < 300 ? `Receiver responded ${result.status} without acknowledging the event` : `Receiver responded ${result.status}`;
     } catch (cause) {
       error = (cause as Error).message.slice(0, 300);
     }

@@ -41,9 +41,12 @@ your own email/chat credentials; none are included. The templates have been impo
   (`t=<unix seconds>,v1=<hex HMAC-SHA256(secret, t + "." + rawBody)>`).
 - Delivery is **at least once**. Consumers must de-duplicate on `event_id` (the router does)
   and should reject timestamps older than a few minutes.
-- Any non-2xx response is retried with exponential backoff and jitter; after the retry
-  budget the event is dead-lettered and visible in the ops console, where an admin can
-  replay it (audited).
+- The receiver acknowledges with HTTP 2xx **and** the JSON body `{"received": true}`. Anything
+  else — a non-2xx, or a 2xx without that body (which is what n8n sends when a workflow fails
+  before its respond node) — is retried with exponential backoff and jitter. After the retry
+  budget the event is dead-lettered and visible in the ops console, where an admin can replay
+  it (audited).
+- The router answers `401 {"received": false, "error": …}` for a missing, wrong or stale signature.
 - Payloads carry identifiers and aggregate facts only — never message bodies, file
   contents, learner identifiers, evidence or raw request text.
 
