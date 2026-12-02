@@ -54,6 +54,10 @@
     outline-offset: 2px;
     border-radius: 6px;
   }
+  /* On dark or grape surfaces the grape ring has under 3:1 contrast, so switch to lime there. */
+  :is(.bg-ink, .bg-grape, .bg-grape-deep, .card-ink) :focus-visible {
+    outline-color: var(--color-lime);
+  }
 
   ::selection {
     background: var(--color-lime);

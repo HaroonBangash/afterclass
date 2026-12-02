@@ -29,7 +29,7 @@ export default function SandboxCheckoutPage(props: PageProps<"/sandbox/checkout/
         </div>
         <div className="rounded-xl border-[1.5px] border-ink bg-white p-6 sm:p-8">
           <Suspense fallback={<PageSkeleton rows={2} />}>
-            <Checkout params={props.params} />
+            <Checkout params={props.params} searchParams={props.searchParams} />
           </Suspense>
         </div>
         <p className="mt-5 text-center text-sm text-white/80">
@@ -40,8 +40,11 @@ export default function SandboxCheckoutPage(props: PageProps<"/sandbox/checkout/
   );
 }
 
-async function Checkout({ params }: { params: PageProps<"/sandbox/checkout/[ref]">["params"] }) {
+async function Checkout({ params, searchParams }: Pick<PageProps<"/sandbox/checkout/[ref]">, "params" | "searchParams">) {
   const { ref } = await params;
+  // The mobile app opens this page in an in-app browser with ?app=1 and has no web session,
+  // so it must be sent back to the app rather than to the web booking page.
+  const fromApp = (await searchParams).app === "1";
   const session = /^cs_sim_[A-Za-z0-9_-]{10,}$/.test(ref) ? await simulated.getSimulatedCheckout(ref) : null;
   if (!session) {
     return (
@@ -64,7 +67,13 @@ async function Checkout({ params }: { params: PageProps<"/sandbox/checkout/[ref]
             : "No payment was taken. You can start again from your booking."}
         </p>
         <div className="mt-6">
-          <ButtonLink href={session.returnUrl}>Return to my booking</ButtonLink>
+          {fromApp ? (
+            <a className="btn btn-primary" href={`afterclass://bookings/${session.returnUrl.split("/").pop() ?? ""}`}>
+              Return to the AfterClass app
+            </a>
+          ) : (
+            <ButtonLink href={session.returnUrl}>Return to my booking</ButtonLink>
+          )}
         </div>
       </>
     );
@@ -84,6 +93,7 @@ async function Checkout({ params }: { params: PageProps<"/sandbox/checkout/[ref]
         <form action={completeSandboxCheckout}>
           <input type="hidden" name="ref" value={session.sessionRef} />
           <input type="hidden" name="outcome" value="success" />
+          {fromApp ? <input type="hidden" name="app" value="1" /> : null}
           <SubmitButton className="w-full" pendingLabel="Processing…">
             Simulate successful payment
           </SubmitButton>
@@ -91,14 +101,15 @@ async function Checkout({ params }: { params: PageProps<"/sandbox/checkout/[ref]
         <form action={completeSandboxCheckout}>
           <input type="hidden" name="ref" value={session.sessionRef} />
           <input type="hidden" name="outcome" value="failure" />
+          {fromApp ? <input type="hidden" name="app" value="1" /> : null}
           <SubmitButton variant="secondary" className="w-full" pendingLabel="Processing…">
             Simulate declined payment
           </SubmitButton>
         </form>
       </div>
       <p className="mt-5 text-sm">
-        <a href={session.returnUrl} className="link">
-          Cancel and return to my booking
+        <a href={fromApp ? `afterclass://bookings/${session.returnUrl.split("/").pop() ?? ""}` : session.returnUrl} className="link">
+          {fromApp ? "Cancel and return to the app" : "Cancel and return to my booking"}
         </a>
       </p>
     </>

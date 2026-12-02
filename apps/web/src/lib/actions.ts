@@ -37,12 +37,35 @@ export async function run(formData: FormData | null, body: () => Promise<ActionS
     }
     if (error instanceof z.ZodError) {
       const fields: Record<string, string> = {};
-      for (const issue of error.issues) fields[issue.path.join(".") || "_"] ??= issue.message;
+      for (const issue of error.issues) fields[issue.path.join(".") || "_"] ??= friendlyIssue(issue);
       return { ok: false, message: "Please check the highlighted fields.", fields, values };
     }
     console.error("[action] unexpected error", error);
     return { ok: false, message: "Something went wrong on our side. Please try again.", values };
   }
+}
+
+/**
+ * The validation library's built-in wording ("Too small: expected string to have >=5 characters")
+ * is written for developers. Messages a schema sets on purpose are kept as they are.
+ */
+function friendlyIssue(issue: z.core.$ZodIssue): string {
+  if (!/^(Too small|Too big|Invalid input|Invalid option|Invalid )/.test(issue.message)) return issue.message;
+  const detail = issue as unknown as { origin?: string; minimum?: number | bigint; maximum?: number | bigint };
+  if (issue.code === "too_small") {
+    if (detail.origin === "string") return Number(detail.minimum) <= 1 ? "This is required." : `Please write at least ${detail.minimum} characters.`;
+    if (detail.origin === "array") return "Choose at least one.";
+    return `Enter ${detail.minimum} or more.`;
+  }
+  if (issue.code === "too_big") {
+    if (detail.origin === "string") return `Please keep this to ${detail.maximum} characters or fewer.`;
+    if (detail.origin === "array") return `Choose no more than ${detail.maximum}.`;
+    return `Enter ${detail.maximum} or less.`;
+  }
+  if (issue.code === "invalid_value") return "Choose one of the options.";
+  if (issue.code === "invalid_type") return /number|nan|int/i.test(issue.message) ? "Enter a number." : "This is required.";
+  if (issue.code === "invalid_format") return "This does not look right. Please check it.";
+  return "Please check this field.";
 }
 
 /* Reading FormData */

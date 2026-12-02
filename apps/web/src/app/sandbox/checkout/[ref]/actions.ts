@@ -17,5 +17,7 @@ export async function completeSandboxCheckout(formData: FormData): Promise<void>
   if (!session) redirect("/app");
   await simulated.completeSimulatedCheckout(ref, outcome);
   await payments.deliverProviderWebhooks();
+  // Opened from the mobile app: stay on the provider page, which offers a link back into the app.
+  if (formData.get("app") === "1") redirect(`/sandbox/checkout/${ref}?app=1`);
   redirect(`${session.returnUrl}?payment=${outcome === "success" ? "confirming" : "declined"}`);
 }

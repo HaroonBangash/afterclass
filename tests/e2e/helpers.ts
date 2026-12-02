@@ -39,6 +39,9 @@ export function totp(secret: string, at = Date.now()): string {
 }
 
 export function staffSecret(email: string): string {
+  // Preferred: read from the database the app is using (see global-setup.ts).
+  const fromDatabase = process.env.E2E_STAFF_SECRETS ? (JSON.parse(process.env.E2E_STAFF_SECRETS) as Record<string, string>)[email] : undefined;
+  if (fromDatabase) return fromDatabase;
   const credentials = JSON.parse(readFileSync(credentialsFile, "utf8")) as { staff: Record<string, { totpSecret: string }> };
   const entry = credentials.staff[email];
   if (!entry) throw new Error(`No demo TOTP secret for ${email}. Run "npm run db:seed".`);
@@ -69,7 +72,9 @@ export async function signOut(page: Page): Promise<void> {
 
 let ipCounter = 0;
 /** Each API "device" gets its own address so the per-IP sign-in limiter treats them separately, as it would in real use. */
-const nextIp = () => `10.77.${Math.floor(++ipCounter / 250)}.${ipCounter % 250}`;
+// A fresh address block per run, so repeated local runs never share a per-address rate limit.
+const ipBlock = `10.${1 + Math.floor(Math.random() * 100)}.${Math.floor(Math.random() * 250)}`;
+const nextIp = () => `${ipBlock}.${1 + (++ipCounter % 250)}`;
 
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 /** Every simulated device gets its own cookie jar, so one person's session can never ride along on another's requests. */

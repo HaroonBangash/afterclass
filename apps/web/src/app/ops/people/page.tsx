@@ -57,7 +57,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Searc
                   {account.display_name}
                 </Link>
               </td>
-              <td className="break-all">
+              <td className="min-w-[13rem] [overflow-wrap:anywhere]">
                 {account.email}
                 {!account.email_verified ? <span className="block text-xs font-semibold text-warning-ink">Email not verified</span> : null}
               </td>

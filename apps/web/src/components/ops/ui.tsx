@@ -197,7 +197,9 @@ export function TablePanel({ title, children, className }: { title: string; chil
   return (
     <section className={cx("card overflow-hidden", className)}>
       <h2 className="px-5 pb-3 pt-5 text-lg font-bold sm:px-6">{title}</h2>
-      <div className="relative overflow-x-auto">{children}</div>
+      <div className="relative overflow-x-auto" role="region" aria-label={title} tabIndex={0}>
+        {children}
+      </div>
     </section>
   );
 }

@@ -14,6 +14,7 @@ const runAddress = `10.88.${Math.floor(Math.random() * 250)}.${1 + Math.floor(Ma
 
 export default defineConfig({
   testDir: "tests/e2e",
+  globalSetup: "./tests/e2e/global-setup.ts",
   outputDir: "tests/e2e/.artifacts",
   fullyParallel: false,
   workers: 1,
@@ -24,6 +25,9 @@ export default defineConfig({
   use: {
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",
     extraHTTPHeaders: { "x-forwarded-for": runAddress },
+    // A missing control should fail in seconds, not use up the whole test timeout.
+    actionTimeout: 20_000,
+    navigationTimeout: 45_000,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

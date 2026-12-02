@@ -44,11 +44,11 @@ export default function HomePage() {
               Join the community
             </ButtonLink>
           </div>
-          <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem]">
-            <Link href="/talent" className="link">
+          <p className="mt-4 flex flex-wrap gap-x-6 text-[0.9375rem]">
+            <Link href="/talent" className="link inline-block py-2.5">
               Become an expert
             </Link>
-            <Link href="/partners" className="link">
+            <Link href="/partners" className="link inline-block py-2.5">
               Explore AfterClass Partners
             </Link>
           </p>

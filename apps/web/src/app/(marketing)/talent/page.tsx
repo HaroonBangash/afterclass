@@ -119,7 +119,7 @@ export default function TalentPage() {
 
       <Wrap as="section" className="py-14 sm:py-16">
         <SectionTitle eyebrow="Earnings" title={`You set the price. You keep ${keepPercent}.`} lede="Commission is the only charge, and it applies only when a session is completed. The buyer's service fee is added on their side and does not come out of your price." />
-        <div className="mt-8 overflow-x-auto rounded-xl border-[1.5px] border-ink bg-white">
+        <div className="mt-8 overflow-x-auto rounded-xl border-[1.5px] border-ink bg-white" role="region" aria-label="Earnings examples" tabIndex={0}>
           <table className="w-full min-w-[34rem] border-collapse text-left">
             <caption className="sr-only">Worked earnings examples at the proposed launch commission</caption>
             <thead>

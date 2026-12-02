@@ -25,7 +25,8 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/ap
 
   return (
     <>
-      <div className={cx("mb-6 rounded-xl border-[1.5px] border-ink p-6 sm:p-8", ACCENT_BG[group.accent] ?? "bg-lavender")}>
+      {/* Grape text on the accent colours falls below 4.5:1, so links and the eyebrow use ink here. */}
+      <div className={cx("mb-6 rounded-xl border-[1.5px] border-ink p-6 sm:p-8 [&_.eyebrow]:text-ink [&_a.link]:text-ink", ACCENT_BG[group.accent] ?? "bg-lavender")}>
         <PageHeader
           back={{ href: "/app/community/groups", label: "All communities" }}
           eyebrow={group.kind === "lounge" ? "Open to everyone" : group.kind === "study_group" ? "Study group" : "Subject community"}

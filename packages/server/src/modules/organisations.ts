@@ -182,7 +182,8 @@ async function listTeamUnscoped(actor: Actor, orgId: string): Promise<{ members:
 }
 
 export async function inviteMember(actor: Actor, orgId: string, input: { email: string; role: OrgRole }): Promise<{ invitationId: string; token: string }> {
-  const membership = requireOrg(actor, orgId, "org.team", { write: true });
+  // Only a verified organisation may send invitations: an unverified one must not email people on AfterClass's behalf.
+  const membership = requireOrg(actor, orgId, "org.team", { write: true, approvedOnly: true });
   if (input.role === "owner") throw invalid("Ownership is transferred, not invited.");
   await rateLimit(`org-invite:${orgId}`, 20, 86_400);
   return tx(async () => {

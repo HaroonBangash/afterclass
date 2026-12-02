@@ -234,8 +234,8 @@ export function DataTable({
   children: ReactNode;
 }) {
   return (
-    <div className="card overflow-x-auto">
-      <table className="w-full min-w-[36rem] border-collapse text-left text-[0.9375rem]">
+    <div className="card overflow-x-auto" role="region" aria-label={caption} tabIndex={0}>
+      <table className="w-full min-w-[44rem] border-collapse text-left text-[0.9375rem] [&_td:first-child]:min-w-[11rem]">
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="border-b border-line">

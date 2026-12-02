@@ -124,7 +124,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
           </div>
           <details className="mt-5">
             <summary className="link cursor-pointer">Show the weekly figures as a table</summary>
-            <div className="mt-3 overflow-x-auto">
+            <div className="mt-3 overflow-x-auto" role="region" aria-label="Weekly figures" tabIndex={0}>
               <table className="w-full min-w-[28rem] border-collapse text-left text-[0.9375rem]">
                 <caption className="sr-only">Weekly requests, bookings and GMV</caption>
                 <thead>

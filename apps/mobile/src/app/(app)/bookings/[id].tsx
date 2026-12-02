@@ -89,7 +89,8 @@ function BookingBody({ booking, query }: { booking: BookingView; query: Query<Bo
     // confirmed when the server receives the provider's signed confirmation.
     // The simulated provider's page is served by the AfterClass web app itself, so it is opened on the
     // origin this device can reach (a server-side "localhost" link would not resolve on a phone or emulator).
-    const url = checkout.simulated ? webLink(checkout.checkoutUrl.replace(/^https?:\/\/[^/]+/, "")) : checkout.checkoutUrl;
+    // `app=1` tells the hosted page to offer a link back into the app instead of the web booking page.
+    const url = checkout.simulated ? `${webLink(checkout.checkoutUrl.replace(/^https?:\/\/[^/]+/, ""))}?app=1` : checkout.checkoutUrl;
     await WebBrowser.openBrowserAsync(url);
     for (let attempt = 0; attempt < 4; attempt += 1) {
       await query.reload();

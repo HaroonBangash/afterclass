@@ -137,10 +137,10 @@ export function SiteFooter() {
             {FOOTER_GROUPS.map((group) => (
               <div key={group.title}>
                 <h2 className="font-display text-sm font-bold uppercase tracking-wider text-lime">{group.title}</h2>
-                <ul className="mt-3 space-y-2.5">
+                <ul className="mt-2 space-y-0.5">
                   {group.links.map((link) => (
                     <li key={link.href}>
-                      <Link href={link.href} className="text-[0.9375rem] text-white/90 no-underline hover:text-lime hover:underline">
+                      <Link href={link.href} className="inline-block py-1.5 text-[0.9375rem] text-white/90 no-underline hover:text-lime hover:underline">
                         {link.label}
                       </Link>
                     </li>

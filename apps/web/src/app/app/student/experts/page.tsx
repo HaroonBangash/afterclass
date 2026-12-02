@@ -52,8 +52,8 @@ export default async function StudentExpertsPage({ searchParams }: PageProps<"/a
         actions={<ButtonLink href="/app/student/requests/new">Post a request instead</ButtonLink>}
       />
 
-      <form method="get" className="card mb-6 grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-6" role="search" aria-label="Filter experts">
-        <div className="lg:col-span-2">
+      <form method="get" className="card mb-6 grid grid-cols-2 gap-x-3 gap-y-4 p-4 sm:gap-x-4 lg:grid-cols-4" role="search" aria-label="Filter experts">
+        <div className="col-span-2">
           <label htmlFor="q" className="field-label">
             Search
           </label>
@@ -119,7 +119,7 @@ export default async function StudentExpertsPage({ searchParams }: PageProps<"/a
           </label>
           <input id="maxRate" name="maxRate" inputMode="decimal" defaultValue={maxRate} placeholder="Any" className="input" />
         </div>
-        <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-5">
+        <div className="col-span-2 flex items-end gap-2 lg:col-span-1">
           <button type="submit" className="btn btn-primary">
             Show experts
           </button>

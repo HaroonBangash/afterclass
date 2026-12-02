@@ -102,7 +102,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
                   </span>
                 </td>
                 <td>
-                  <code className="break-all text-[0.875rem] font-semibold">{event.action}</code>
+                  <code className="whitespace-nowrap text-[0.875rem] font-semibold">{event.action}</code>
                 </td>
                 <td>
                   {humanise(event.object_type)}

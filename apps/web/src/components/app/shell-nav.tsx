@@ -215,8 +215,10 @@ export function ShellNav({ displayName, workspaces, rememberedWorkspace, unreadN
 function WorkspaceSwitcher({ workspaces, current, canStartTalent, compact }: { workspaces: ShellWorkspace[]; current: WorkspaceKey; canStartTalent: boolean; compact?: boolean }) {
   const hasPartner = workspaces.some((w) => w.key.startsWith("partner:"));
   return (
-    <div className={cx(!compact && "mt-3")}>
-      <p className="px-3 pb-1 text-xs font-bold uppercase tracking-wider text-muted-ink">Workspace</p>
+    <nav aria-label="Workspace" className={cx(!compact && "mt-3")}>
+      <p aria-hidden className="px-3 pb-1 text-xs font-bold uppercase tracking-wider text-muted-ink">
+        Workspace
+      </p>
       <ul className="space-y-1">
         {workspaces.map((workspace) => {
           const active = workspace.key === current;
@@ -252,6 +254,6 @@ function WorkspaceSwitcher({ workspaces, current, canStartTalent, compact }: { w
           </Link>
         ) : null}
       </div>
-    </div>
+    </nav>
   );
 }

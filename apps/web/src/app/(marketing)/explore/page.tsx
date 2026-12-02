@@ -127,8 +127,8 @@ async function Results({ searchParams }: { searchParams: PageProps<"/explore">["
         ))}
       </nav>
 
-      <form method="get" action="/explore" role="search" aria-label="Filter experts" className="card grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-6">
-        <div className="sm:col-span-2 lg:col-span-2">
+      <form method="get" action="/explore" role="search" aria-label="Filter experts" className="card grid grid-cols-2 gap-x-3 gap-y-4 p-5 sm:gap-x-4 lg:grid-cols-6">
+        <div className="col-span-2">
           <label htmlFor="explore-q" className="field-label">
             Search
           </label>
@@ -183,7 +183,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/explore">["
           </label>
           <input id="explore-rate" name="maxRate" type="number" inputMode="decimal" min={10} max={500} step={1} defaultValue={maxRateMinor ? maxRateText : ""} placeholder="Any" className="input" />
         </div>
-        <div className="sm:col-span-2 lg:col-span-2">
+        <div className="col-span-2">
           <label htmlFor="explore-sort" className="field-label">
             Sort by
           </label>
@@ -196,7 +196,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/explore">["
           </select>
         </div>
         {category && !subject ? <input type="hidden" name="category" value={category} /> : null}
-        <div className="flex flex-wrap items-end gap-2.5 sm:col-span-2 lg:col-span-4">
+        <div className="col-span-2 flex flex-wrap items-end gap-2.5 lg:col-span-4">
           <button type="submit" className="btn btn-primary">
             Show experts
           </button>
