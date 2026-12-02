@@ -54,7 +54,7 @@ Flows that passed:
 | # | Severity | Finding |
 |---|---|---|
 | M-04 | P2 | On "My proposals" a button sits inside a pressable card. It works by touch, but screen readers may not reach the inner button. Restructure the card. |
-| M-05 | P1 | Checkout opens the hosted payment page in the browser and returns to the web booking page, not to the app. Add an `afterclass://bookings/{id}` return link. |
+| M-05 | P1 | Checkout returned to the web booking page instead of the app. **Fixed in code** (the hosted page now offers a link back into the app when opened from it); confirm on a device (row 8 below). |
 | M-06 | P2 | Attachments cannot be downloaded in the app (shows "open on the web"). Needs a short-lived signed link or the file-system module. |
 | M-07 | P2 | A deep link opened while signed out is not restored after sign-in. |
 | M-08 | P2 | Not built on mobile: service-listing management, post editing, appeals, MFA enrolment, printable invoices. |

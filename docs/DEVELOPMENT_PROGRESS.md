@@ -2,6 +2,18 @@
 
 Newest first. Keep entries short; link to the matrix and testing report for detail.
 
+## 2-3 December 2026 — Phase 11: audit, hardening and release readiness
+
+- Security review: 20 findings, 13 fixed, 1 mitigated, 6 open (none P0). Upload quarantine and malware scanning, organisation-scoped database reads, trusted-proxy address handling, least-privilege grants, new throttles. 29 new regression tests.
+- Browser tests grew from 37 to 83 (81 run, 2 device-specific skips): booking lifecycle, talent, partner, staff decisions, axe accessibility scans, keyboard checks.
+- UX and accessibility fixes: tables on small screens, focus visibility, touch targets, contrast, keyboard-reachable scroll regions. axe: 0 violations.
+- Performance indexes for expert search and the community feed.
+- Mobile: runtime simulation harness; fixed a crash on the verification screen and organisation-scoped queries; checkout returns to the app. Still no device test.
+- Automation: router answers 401 for invalid events; the app requires an explicit acknowledgement. Verified in a real n8n.
+- Staging: hardened build released (`8ffc867`) with ClamAV, edge password (API exempt), nightly backups, weekly restore test, watchdog, tagged releases with rollback. Verified from outside: 81 checks plus scanner-outage and database-permission drills. Other sites on the server unaffected.
+- Reports: `PRODUCT_AUDIT.md`, `RELEASE_READINESS.md`, `ISSUE_REGISTER.md`, `TESTING_REPORT.md`, `SECURITY_HARDENING.md`, `UX_AUDIT.md`, `ACCESSIBILITY_PERFORMANCE.md`, `MOBILE_TESTING.md`, `N8N_VALIDATION.md`, `INFRASTRUCTURE.md`, `PRODUCTION_DEPLOYMENT_CHECKLIST.md`, `FOUNDER_ACTIONS.md`.
+- No product features were added. Payments remain simulated.
+
 ## 2 December 2026 — repository and staging
 
 - Code pushed to a private GitHub repository (business documents excluded).
@@ -33,20 +45,4 @@ Newest first. Keep entries short; link to the matrix and testing report for deta
 
 ## Open items
 
-Owner decisions needed:
-
-1. Payment provider, business jurisdiction, payout countries (D-009, D-010).
-2. Legal review of policy drafts and refund rules (D-026).
-3. Whether and how to use an LLM for assistance (D-023).
-4. Hosting and managed services for a staging environment.
-
-Engineering, in suggested order:
-
-1. Run the mobile app on devices; fix what that reveals; native builds.
-2. Object storage adapter and antivirus scanning.
-3. Per-tenant row-level security (D-014).
-4. Browser automation for ops finance flows and partner/talent booking flows.
-5. Return `org_id` from `payments.getInvoice`; staff deactivation and MFA re-enrolment services; handlers for upheld non-content appeals; account data export button.
-6. True 404 status for refused in-app pages.
-7. Real-time messaging transport; mobile attachment download; deep-link restore after sign-in.
-8. Accessibility audit with assistive technology.
+Maintained in `ISSUE_REGISTER.md` (engineering) and `FOUNDER_ACTIONS.md` (decisions).

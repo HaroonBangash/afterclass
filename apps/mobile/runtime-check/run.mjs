@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { APP, PASSWORD, go, launch, newPhone, signIn, visibleText } from "./lib.mjs";
 
 const API = process.env.API_URL ?? "http://localhost:3000/api/v1";
-const OUT = ".data/mobile-web";
+const OUT = process.env.MOBILE_CHECK_OUT ?? ".data/mobile-web";
 mkdirSync(OUT, { recursive: true });
 
 async function api(email) {

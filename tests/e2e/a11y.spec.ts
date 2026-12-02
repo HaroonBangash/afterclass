@@ -203,8 +203,9 @@ test.describe("axe: WCAG 2.2 A and AA", () => {
 
   test("operations console", async ({ page }) => {
     test.setTimeout(480_000);
-    // The support account is not used by the other specs, so its one-time codes are never reused.
-    const email = demo("support");
+    // An administrator can open every section, so every page below is scanned for real
+    // (a narrower role is redirected to the overview for pages outside its remit).
+    const email = demo("admin");
     await signIn(page, email);
     for (let attempt = 0; attempt < 2; attempt += 1) {
       await page.getByLabel("Verification code").fill(totp(staffSecret(email)));
@@ -218,12 +219,12 @@ test.describe("axe: WCAG 2.2 A and AA", () => {
       }
     }
     const before = findings.length;
-    // A role sees only its own sections; pages outside the role redirect to the overview, which is still scanned.
     for (const route of OPS_PAGES) {
       for (const viewport of [DESKTOP, PHONE]) {
         await page.setViewportSize(viewport);
         await page.goto(route);
         await expect(page.locator("h1").first()).toBeVisible();
+        expect(new URL(page.url()).pathname, `${route} should open for an administrator`).toBe(route);
         const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
         pagesChecked += 1;
         for (const violation of result.violations) {

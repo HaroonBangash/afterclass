@@ -6,7 +6,7 @@ A community-led student services ecosystem: a marketplace for legitimate learnin
 a student community, workspaces for independent experts and partner organisations, and an
 operations console — as a responsive web app, a React Native mobile app and one shared backend.
 
-**Status:** working software for local development and demonstration. Payments are
+**Status:** audited and hardened; running on a protected staging site. Payments are
 **simulated**. Nothing is deployed, no native app has been built or published, and the
 legal pages are draft templates. See [docs/FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md) and
 [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md) for exactly what is and is not done.
@@ -102,10 +102,20 @@ native build exists.
 |---|---|
 | [CLAUDE.md](CLAUDE.md) | Project rules and conventions for anyone (or any AI) working on the code |
 | [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) | The business, participants and core flow |
+| [docs/RELEASE_READINESS.md](docs/RELEASE_READINESS.md) | Is it ready for a beta? Gates, verdict and path |
+| [docs/FOUNDER_ACTIONS.md](docs/FOUNDER_ACTIONS.md) | Decisions and actions only the founder can take |
+| [docs/ISSUE_REGISTER.md](docs/ISSUE_REGISTER.md) | Prioritised open issues (P0-P3) |
+| [docs/PRODUCT_AUDIT.md](docs/PRODUCT_AUDIT.md) | Phase 11 audit of the whole product |
 | [docs/FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md) | Every feature: tested, implemented, partial, deferred or blocked |
 | [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md) | What was run, the results, and what was not tested |
 | [docs/DECISION_REGISTER.md](docs/DECISION_REGISTER.md) | Decisions, reasons, and contradictions between source documents |
-| [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) | Hosting, configuration and the production readiness checklist |
+| [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) | Running locally and hosting |
+| [docs/INFRASTRUCTURE.md](docs/INFRASTRUCTURE.md) | Environments, backups, releases, monitoring, incident response |
+| [docs/PRODUCTION_DEPLOYMENT_CHECKLIST.md](docs/PRODUCTION_DEPLOYMENT_CHECKLIST.md) | Step-by-step checklist for production and every release |
+| [docs/SECURITY_HARDENING.md](docs/SECURITY_HARDENING.md) | Security review, fixes and what needs independent testing |
+| [docs/UX_AUDIT.md](docs/UX_AUDIT.md), [docs/ACCESSIBILITY_PERFORMANCE.md](docs/ACCESSIBILITY_PERFORMANCE.md) | UX, accessibility and performance findings |
+| [docs/MOBILE_TESTING.md](docs/MOBILE_TESTING.md) | Mobile runtime results and the device test checklist |
+| [docs/N8N_VALIDATION.md](docs/N8N_VALIDATION.md) | Automation workflow test results |
 | [docs/API.md](docs/API.md) | v1 API conventions and route table |
 | [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Phases and recommended next steps |
 | [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md) | Change log and open items |

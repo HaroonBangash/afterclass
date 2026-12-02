@@ -177,3 +177,13 @@ connections, rollback); application-role privileges; runtime role.
 | New settings | `TRUSTED_PROXY_HOPS`, `FILE_SCANNER`, `CLAMAV_HOST`, `CLAMAV_PORT`, `CLAMAV_TIMEOUT_MS`, `FILE_SCANNER_ACCEPT_RISK`, `STORAGE_ADAPTER`, `S3_*`. See `.env.example`. |
 | Staging | Runs in production mode, so it will **refuse to start** after this change until it has either a ClamAV service (`CLAMAV_HOST`) or the synthetic-data override. Set `TRUSTED_PROXY_HOPS=1` (one nginx in front). |
 | Worker | A new `fileScans` job retries files awaiting a verdict. |
+
+
+## 9. Verification on the deployed staging site (3 December 2026)
+
+Added after the hardened build was released to staging. Evidence: `TESTING_REPORT.md` section 3.
+
+- **Real ClamAV daemon.** A compressed archive hiding the EICAR test string was detected (`Eicar-Test-Signature`) and never became downloadable. With the daemon stopped, an upload was stored as `failed`, was not served, and the site stayed up; when the daemon returned the worker rescanned and released it. This closes the "not run against a real clamd" gap in section 5. Detection quality beyond the test file is still untested.
+- **Application database role.** Connected as `afterclass_app` on staging: schema changes, ledger and audit edits or deletes, fee-schedule and transition changes, illegal state jumps, direct payout completion, self-approved verification and a one-sided journal entry were all refused. With the organisation scope set to another organisation, none of that organisation's rows were visible.
+- **API behind the edge password.** The API is exempt from the browser password so the mobile app can reach it; 19 protected endpoints still return 401 without credentials, and the edge password is not accepted as an API credential.
+- **Still not run:** the S3 adapter against a live bucket; an independent penetration test.

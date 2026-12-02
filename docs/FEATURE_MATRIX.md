@@ -1,5 +1,7 @@
 # Feature matrix
 
+Updated 3 December 2026 after the Phase 11 audit. The talent, partner and staff journeys have moved from "Implemented" to "Tested" where a browser test now drives the real forms (see `TESTING_REPORT.md` section 2.2). Open issues: `ISSUE_REGISTER.md`.
+
 Status vocabulary:
 
 - **Tested** — implemented and covered by automated tests that ran and passed (see `TESTING_REPORT.md`).
@@ -28,16 +30,17 @@ Status vocabulary:
 
 | Feature | Service | Web | Mobile |
 |---|---|---|---|
-| Talent application, evidence upload, staff verification, skill verification | Tested | Implemented | Partial (setup flow) |
+| Talent application, evidence upload, staff verification, skill verification | Tested | Tested (E2E) | Partial (setup flow) |
 | Talent public profiles and search | Tested | Implemented | Implemented |
-| Service listings (create, moderate, publish) | Tested | Implemented | Browse only |
+| Service listings (create, moderate, publish) | Tested | Tested (E2E: create) | Browse only |
 | Learning requests: draft, submit, edit, cancel | Tested | Tested (E2E) | Implemented |
 | Integrity screening with live warning | Tested | Tested (E2E) | Server-side only |
 | Human moderation of requests and proposals | Tested | Implemented (ops; API path in E2E) | — |
-| Opportunities feed and proposals | Tested | Implemented | Implemented |
+| Opportunities feed and proposals | Tested | Tested (E2E) | Implemented |
 | Proposal comparison with fee breakdown, selection | Tested | Tested (E2E) | Implemented |
-| Bookings: scheduling, rescheduling, meeting link, delivery, completion, cancellation | Tested | Implemented (payment and confirmation in E2E) | Implemented |
-| Reviews | Tested | Implemented | Implemented |
+| Bookings: scheduling, delivery, completion, cancellation, dispute | Tested | Tested (E2E) | Implemented |
+| Bookings: rescheduling, meeting link | Tested | Implemented | Implemented |
+| Reviews | Tested | Tested (E2E) | Implemented |
 | Saved experts, direct requests to an expert or listing | Tested | Implemented | Partial |
 | Automatic expiry of stale requests, proposals and unpaid bookings | Tested | — (worker) | — |
 | Match suggestions for staff (rule-based) | Tested | Implemented | — |
@@ -77,12 +80,12 @@ Status vocabulary:
 
 | Feature | Service | Web | Mobile |
 |---|---|---|---|
-| Application and staff verification, status banners | Tested | Implemented | Partial |
-| Team roles (owner, coordinator, billing, viewer), invitations | Tested | Implemented | Implemented |
-| Pseudonymous learner references | Tested | Implemented | Implemented |
-| Requests on behalf of learners, proposal comparison, bookings | Tested | Implemented | Implemented |
+| Application and staff verification, status banners | Tested | Tested (E2E: approve and reject) | Partial |
+| Team roles (owner, coordinator, billing, viewer), invitations | Tested | Tested (E2E) | Implemented |
+| Pseudonymous learner references | Tested | Tested (E2E) | Implemented |
+| Requests on behalf of learners, proposal comparison, checkout, bookings | Tested | Tested (E2E) | Implemented |
 | Preferred talent network with team notes | Tested | Implemented | Partial |
-| Invoices and spending | Tested | Implemented | Partial |
+| Invoices and spending | Tested | Tested (E2E) | Partial |
 | Tenant isolation | Tested | Tested (E2E) | — |
 | Ownership transfer; editing verified details | Deferred (support request) | — | — |
 
@@ -91,9 +94,11 @@ Status vocabulary:
 | Feature | Status |
 |---|---|
 | Role-scoped overview and navigation | Tested (E2E) |
-| Queues: verification, requests, proposals, listings, moderation, appeals | Implemented |
-| Bookings, completion review, disputes and cases | Implemented |
-| Finance: transactions, payouts, exceptions, ledger, reconciliation, commission | Implemented |
+| Queues: verification, requests, moderation | Tested (E2E: approve, reject, clarify, hide) |
+| Queues: proposals, listings, appeals | Implemented |
+| Bookings, completion review, disputes and cases | Tested (E2E: full and partial refund decisions) |
+| Finance: payouts | Tested (E2E: release) |
+| Finance: transactions, exceptions, ledger, reconciliation, commission | Implemented; pages smoke-tested on staging |
 | People, organisations, support desk | Implemented |
 | Analytics, audit log, platform settings, staff management, automation keys and dead letters, privacy requests | Implemented |
 | Mandatory written reason on every decision, audited | Tested (service); Implemented (UI) |
@@ -115,16 +120,18 @@ Status vocabulary:
 |---|---|
 | PostgreSQL schema, 7 migrations, database guards | Tested |
 | Non-owner runtime role | Tested |
-| Per-tenant row-level security | Partial — enabled with a permissive app-role policy (D-014) |
+| Row-level security | Partial — partner reads pinned to one organisation by the database (tested, verified on staging); full per-user policies not built (S-10b) |
 | Audit log, state history | Tested |
 | Rate limiting | Tested |
-| File uploads: private, validated structurally | Tested; antivirus and object storage Deferred |
+| File uploads: private, structurally validated, quarantined, malware-scanned before serving | Tested; **verified on staging with real ClamAV** (detection, outage, recovery) |
+| S3-compatible object storage adapter | Implemented; never run against a live bucket |
 | Outbox, signed delivery, retries, dead letters, replay | Tested |
-| n8n workflow templates | Partial — import verified, not executed |
+| n8n workflow templates | Partial — event router executed in n8n (13/13) and fed by the real outbox; scheduled workflows not executed |
 | Background worker | Tested (tick functions) |
 | Design system and tokens | Tested (tokens); Implemented (components) |
-| Mobile app (67 screens, Expo Router) | Partial — type-checks, lints, bundles; **never run on a device** |
+| Mobile app (67 screens, Expo Router) | Partial — 61 screens and 12 flows pass in a browser-based runtime simulation; **never run on a device** |
 | iOS/Android native builds, store submission | **Blocked** — needs developer accounts; not attempted |
-| Production deployment | Not done (by instruction) |
+| Staging deployment | Done — protected (HTTPS, edge password, no indexing), backups with tested restore, tagged releases |
+| Production deployment | Not done — no production environment exists |
 | LLM-based assistance | Deferred / needs owner decision (D-023) |
 | Learn, Careers, Student Life, Plus | Deferred |
