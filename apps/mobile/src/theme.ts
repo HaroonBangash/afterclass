@@ -2,6 +2,7 @@
  * Mobile theme. Every value comes from @afterclass/design-tokens so the app and
  * the website cannot drift apart; this file only adapts tokens to React Native.
  */
+import { Platform } from "react-native";
 import { avatarHues, colors, layout, radius, semantic, space, statusTones, sticker, typeScale } from "@afterclass/design-tokens";
 import type { TextStyle } from "react-native";
 
@@ -40,3 +41,12 @@ export const accents = {
   lavender: colors.lavender,
 } as const;
 export type Accent = keyof typeof accents;
+
+/**
+ * Props that hide a purely decorative element from screen readers. Native uses the
+ * platform props; the web build uses `aria-hidden` (the native props are not valid DOM attributes).
+ */
+export const decorative =
+  Platform.OS === "web"
+    ? ({ "aria-hidden": true } as const)
+    : ({ accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" } as const);

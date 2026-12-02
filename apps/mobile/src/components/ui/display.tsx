@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import type { Query } from "@/lib/query";
-import { avatarHues, colors, layout, radius, space, statusTones } from "@/theme";
+import { avatarHues, colors, layout, radius, space, statusTones, decorative } from "@/theme";
 import { Button, Icon, Row, Txt, type IconName } from "./core";
 
 /* ───────────── Status ───────────── */
@@ -24,6 +24,15 @@ export function StatusPill({ label, tone = "neutral" }: { label: string; tone?: 
 
 const BANNER_ICON: Record<StatusTone, IconName> = { neutral: "info", info: "info", positive: "check-circle", warning: "alert-triangle", danger: "alert-octagon" };
 
+/**
+ * True when children are only text (a string, a number, or a mix such as `Skills: {list}.`).
+ * React Native throws if a bare string is rendered inside a View, so text must be wrapped.
+ */
+function isTextOnly(children: ReactNode): boolean {
+  if (typeof children === "string" || typeof children === "number") return true;
+  return Array.isArray(children) && children.length > 0 && children.every((child) => typeof child === "string" || typeof child === "number");
+}
+
 export function Banner({ tone = "info", title, children, action }: { tone?: StatusTone; title?: string; children?: ReactNode; action?: { label: string; onPress: () => void } }) {
   const palette = statusTones[tone];
   return (
@@ -31,7 +40,7 @@ export function Banner({ tone = "info", title, children, action }: { tone?: Stat
       <Icon name={BANNER_ICON[tone]} size={20} color={palette.text} />
       <View style={styles.flexGap}>
         {title ? <Txt variant="bodyStrong" color={palette.text}>{title}</Txt> : null}
-        {typeof children === "string" ? (
+        {isTextOnly(children) ? (
           <Txt variant="small" color={palette.text}>
             {children}
           </Txt>
@@ -75,8 +84,7 @@ export function Avatar({ name, hue = 0, size = 44 }: { name: string; hue?: numbe
   return (
     <View
       style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, backgroundColor: avatarHues[Math.abs(hue) % avatarHues.length] }]}
-      accessibilityElementsHidden
-      importantForAccessibility="no"
+      {...decorative}
     >
       <Txt variant={size >= 56 ? "heading" : "smallStrong"}>{initials(name)}</Txt>
     </View>
@@ -185,7 +193,7 @@ export type DoodleName = "spark" | "bubble" | "books" | "together" | "calendar";
 export function Doodle({ name, size = 96 }: { name: DoodleName; size?: number }) {
   const ink = colors.ink;
   return (
-    <Svg width={size} height={size} viewBox="0 0 96 96" accessibilityElementsHidden importantForAccessibility="no">
+    <Svg width={size} height={size} viewBox="0 0 96 96" {...decorative}>
       {name === "spark" ? (
         <>
           <Circle cx="48" cy="48" r="34" fill={colors.lime} stroke={ink} strokeWidth="2.5" />

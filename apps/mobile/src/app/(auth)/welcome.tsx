@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Button, Doodle, Screen, Stack, Txt } from "@/components/ui";
-import { colors, radius, space } from "@/theme";
+import { colors, radius, space, decorative } from "@/theme";
 
 export default function Welcome() {
   return (
@@ -10,7 +10,7 @@ export default function Welcome() {
         afterclass<Txt variant="title" color={colors.peach}>.</Txt>
       </Txt>
 
-      <View style={styles.collage} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={styles.collage} {...decorative}>
         <View style={[styles.sticker, styles.stickerLime]}>
           <Txt variant="smallStrong">You&apos;ve got this</Txt>
         </View>
