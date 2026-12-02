@@ -85,7 +85,12 @@ export async function register(input: RegisterInput, meta: RequestMeta = {}): Pr
   if (existing) {
     // Spend comparable time, then notify the real owner rather than the requester.
     await hashPassword(input.password);
-    if (existing.status !== "closed") {
+    // The notice goes to someone who did not ask for it, so it is capped per address:
+    // the form must not become a way to fill a stranger's inbox.
+    const noticeBucket = `register:notice:${sha256Hex(input.email).slice(0, 24)}`;
+    const alreadyNotified = await rateLimitExceeded(noticeBucket, 2, 86_400);
+    if (existing.status !== "closed" && !alreadyNotified) {
+      await rateLimit(noticeBucket, 2, 86_400).catch(() => undefined);
       await sendMail({
         to: input.email,
         subject: "You already have an AfterClass account",
@@ -147,7 +152,31 @@ export async function register(input: RegisterInput, meta: RequestMeta = {}): Pr
   return { ok: true };
 }
 
-export async function verifyEmail(token: string): Promise<{ accountId: string }> {
+/**
+ * Single-use links are long random values, so guessing is hopeless; this only stops a client
+ * hammering the endpoints. Only failed attempts from a known address are counted, so a shared
+ * or unknown address can never lock other people out of confirming their email.
+ */
+async function withTokenAttemptLimit<T>(meta: RequestMeta, attempt: () => Promise<T>): Promise<T> {
+  const address = ipHash(meta.ip);
+  if (!address) return attempt();
+  const bucket = `token:ip:${address}`;
+  if (await rateLimitExceeded(bucket, 30, 900)) {
+    throw new AppError("RATE_LIMITED", "Too many attempts. Please wait a little and try again.");
+  }
+  try {
+    return await attempt();
+  } catch (error) {
+    if (error instanceof AppError && error.code === "VALIDATION") await rateLimit(bucket, 30, 900).catch(() => undefined);
+    throw error;
+  }
+}
+
+export async function verifyEmail(token: string, meta: RequestMeta = {}): Promise<{ accountId: string }> {
+  return withTokenAttemptLimit(meta, () => verifyEmailToken(token));
+}
+
+async function verifyEmailToken(token: string): Promise<{ accountId: string }> {
   return tx(async () => {
     const accountId = await consumeToken(token, "email_verify");
     await exec("UPDATE accounts SET email_verified_at = coalesce(email_verified_at, now()), updated_at = now() WHERE id = $1", [accountId]);
@@ -199,6 +228,9 @@ export async function login(input: LoginInput, meta: RequestMeta = {}): Promise<
   );
   const valid = await verifyPassword(input.password, account?.password_hash ?? (await dummyPasswordHash()));
   if (!account || !valid || account.status === "closed") {
+    if (account) {
+      await audit({ actor: null, actorKind: account.kind, action: "session.login_failed", objectType: "account", objectId: account.id, metadata: { client: input.client } });
+    }
     await rateLimit(emailBucket, 8, 900);
     throw new AppError("UNAUTHENTICATED", "That email and password do not match.");
   }
@@ -320,7 +352,11 @@ export async function requestPasswordReset(email: string, meta: RequestMeta = {}
   return { ok: true };
 }
 
-export async function resetPassword(token: string, newPassword: string): Promise<void> {
+export async function resetPassword(token: string, newPassword: string, meta: RequestMeta = {}): Promise<void> {
+  return withTokenAttemptLimit(meta, () => resetPasswordWithToken(token, newPassword));
+}
+
+async function resetPasswordWithToken(token: string, newPassword: string): Promise<void> {
   await tx(async () => {
     const accountId = await consumeToken(token, "password_reset");
     const account = await one<{ email: string }>("SELECT email FROM accounts WHERE id = $1", [accountId]);
@@ -414,6 +450,7 @@ export async function verifyMfa(actor: Actor, code: string): Promise<void> {
 /** Members may switch MFA off again with their password. Staff cannot (AUTH-07). */
 export async function disableMfa(actor: Actor, password: string): Promise<void> {
   if (actor.kind === "staff") throw forbidden("Staff accounts must keep two-step verification on.");
+  await rateLimit(`pwcheck:${actor.accountId}`, 6, 900);
   const account = await one<{ password_hash: string }>("SELECT password_hash FROM accounts WHERE id = $1", [actor.accountId]);
   if (!(await verifyPassword(password, account.password_hash))) throw invalid("Your password is not right.", { password: "Incorrect password" });
   await tx(async () => {
@@ -498,6 +535,7 @@ export async function updateConsent(actor: Actor, input: { marketingConsent: boo
  */
 export async function deleteAccount(actor: Actor, password: string, reason?: string): Promise<void> {
   if (actor.kind === "staff") throw forbidden("Staff accounts are removed by an administrator.");
+  await rateLimit(`pwcheck:${actor.accountId}`, 6, 900);
   const account = await one<{ password_hash: string }>("SELECT password_hash FROM accounts WHERE id = $1", [actor.accountId]);
   if (!(await verifyPassword(password, account.password_hash))) throw invalid("Your password is not right.", { password: "Incorrect password" });
 
@@ -610,7 +648,11 @@ export async function createStaffAccount(
   });
 }
 
-export async function acceptStaffInvite(token: string, password: string): Promise<void> {
+export async function acceptStaffInvite(token: string, password: string, meta: RequestMeta = {}): Promise<void> {
+  return withTokenAttemptLimit(meta, () => acceptStaffInviteWithToken(token, password));
+}
+
+async function acceptStaffInviteWithToken(token: string, password: string): Promise<void> {
   await tx(async () => {
     const accountId = await consumeToken(token, "staff_invite");
     const account = await one<{ email: string }>("SELECT email FROM accounts WHERE id = $1 AND kind = 'staff'", [accountId]);

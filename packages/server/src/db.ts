@@ -124,6 +124,49 @@ export async function tx<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
+/**
+ * Pins the current transaction to one organisation at the database level. While it runs,
+ * row-level security returns only that organisation's rows from tenant tables, so a query
+ * that forgot its WHERE clause cannot leak another organisation's data.
+ * See supabase/migrations/20261202000200_tenant_scope_and_least_privilege.sql for what this does and does not protect against.
+ */
+export async function withOrgScope<T>(orgId: string, fn: () => Promise<T>): Promise<T> {
+  return tx(async () => {
+    const [previous] = await q<{ value: string | null }>("SELECT current_setting('afterclass.org_scope', true) AS value");
+    await q("SELECT set_config('afterclass.org_scope', $1, true)", [orgId]);
+    let failed = false;
+    try {
+      return await fn();
+    } catch (error) {
+      failed = true;
+      throw error;
+    } finally {
+      // Only matters when we joined an outer transaction; a failed one is rolled back anyway.
+      if (!failed) await q("SELECT set_config('afterclass.org_scope', $1, true)", [previous?.value ?? ""]);
+    }
+  });
+}
+
+/**
+ * The application must never run as a role that can bypass the database guards. Called from the
+ * health check and the worker; in production a privileged role is a hard failure.
+ */
+export async function assertRuntimeRole(): Promise<{ role: string; privileged: boolean }> {
+  const [row] = await q<{ role: string; privileged: boolean }>(
+    `SELECT current_user AS role,
+            (r.rolsuper OR r.rolbypassrls OR r.rolcreaterole OR r.rolcreatedb
+              OR EXISTS (SELECT 1 FROM pg_tables t WHERE t.schemaname = 'afterclass' AND t.tableowner = current_user)) AS privileged
+       FROM pg_roles r WHERE r.rolname = current_user`,
+  );
+  if (!row) throw new Error("Could not determine the database role");
+  if (row.privileged && loadConfig().env === "production") {
+    throw new Error(
+      `The application is connected as "${row.role}", which owns the schema or can bypass row-level security. Use the afterclass_app role for DATABASE_URL.`,
+    );
+  }
+  return row;
+}
+
 /** Runs after the surrounding transaction commits (immediately if there is none). */
 export function afterCommit(hook: () => void | Promise<void>): void {
   const state = txStorage.getStore();

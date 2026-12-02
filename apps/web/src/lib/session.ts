@@ -12,7 +12,7 @@ import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { staffCan, type StaffPermission } from "@afterclass/core";
-import { ensureServerInitialised, identity, loadConfig, type Actor } from "@afterclass/server";
+import { clientIp, ensureServerInitialised, identity, loadConfig, type Actor } from "@afterclass/server";
 
 ensureServerInitialised();
 
@@ -69,7 +69,8 @@ export async function clearSessionCookie(): Promise<void> {
 export async function requestMeta(): Promise<{ ip: string | null; userAgent: string | null }> {
   const h = await headers();
   return {
-    ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? h.get("x-real-ip"),
+    // Counted in from the right by TRUSTED_PROXY_HOPS, so a caller cannot choose their own address.
+    ip: clientIp((name) => h.get(name)),
     userAgent: h.get("user-agent"),
   };
 }

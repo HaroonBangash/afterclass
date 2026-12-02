@@ -7,6 +7,7 @@ import { exec, q } from "./db";
 import { autoReleaseTransfers, deliverProviderWebhooks, runReconciliation } from "./modules/payments";
 import { advanceSessions, releaseAbandonedBookings } from "./modules/bookings";
 import { dispatchOutbox, emitWeeklyMetricsReady } from "./modules/automation";
+import { scanPendingFiles } from "./modules/files";
 import { expireStaleMarketplaceItems } from "./modules/requests";
 import { deliverPendingNotificationEmails } from "./notify";
 import { pruneRateLimits } from "./platform";
@@ -64,6 +65,7 @@ export async function runWorkerTick(now: number = Date.now()): Promise<WorkerRep
   await attempt(report, "payoutAutoRelease", () => autoReleaseTransfers());
   await attempt(report, "notificationEmails", () => deliverPendingNotificationEmails());
   await attempt(report, "pushNotifications", () => deliverPendingPushes());
+  await attempt(report, "fileScans", () => scanPendingFiles());
   if (now - lastHourly > 3_600_000) {
     lastHourly = now;
     await attempt(report, "rateLimitPrune", () => pruneRateLimits());

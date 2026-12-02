@@ -56,7 +56,7 @@ import {
 } from "@afterclass/core";
 import { z } from "zod";
 import type { Actor } from "../context";
-import { one } from "../db";
+import { assertRuntimeRole, one } from "../db";
 import * as admin from "../modules/admin";
 import * as automation from "../modules/automation";
 import * as bookings from "../modules/bookings";
@@ -74,7 +74,7 @@ import * as talent from "../modules/talent";
 import * as verification from "../modules/verification";
 import * as notifications from "../notify";
 import { SIMULATED_SIGNATURE_HEADER } from "../providers/simulated";
-import { HttpReply, clearSessionCookie, jsonResponse, route, sessionCookie, type Ctx } from "./router";
+import { HttpReply, assertSameOrigin, clearSessionCookie, jsonResponse, route, sessionCookie, type Ctx } from "./router";
 
 const optionalString = (ctx: Ctx, key: string): string | undefined => {
   const value = ctx.query.get(key)?.trim();
@@ -130,6 +130,7 @@ export function sessionSummary(actor: Actor) {
 }
 
 let registered = false;
+let runtimeRoleCheck: Promise<boolean> | null = null;
 
 export function registerRoutes(): void {
   if (registered) return;
@@ -140,6 +141,12 @@ export function registerRoutes(): void {
     "/health",
     async () => {
       await one("SELECT 1 AS ok");
+      // Checked once per process: in production the app refuses to report healthy on a privileged database role.
+      runtimeRoleCheck ??= assertRuntimeRole().then(() => true);
+      await runtimeRoleCheck.catch((error) => {
+        runtimeRoleCheck = null;
+        throw error;
+      });
       return { status: "ok", time: new Date().toISOString() };
     },
     "public",
@@ -152,6 +159,9 @@ export function registerRoutes(): void {
     "/auth/login",
     async (ctx) => {
       const input = await ctx.body(loginSchema);
+      // A web sign-in sets a cookie, so it must come from our own pages: otherwise another site could
+      // post an attacker's credentials and leave the visitor signed in to the attacker's account (login CSRF).
+      if (input.client === "web") assertSameOrigin(ctx.req, ctx.url, false);
       const grant = await identity.login(input, ctx.meta);
       const payload = {
         accountId: grant.accountId,
@@ -179,14 +189,14 @@ export function registerRoutes(): void {
     "partial",
   );
   route.get("/auth/session", async (ctx) => sessionSummary(ctx.user), "partial");
-  route.post("/auth/verify-email", async (ctx) => identity.verifyEmail((await ctx.body(tokenSchema)).token).then(() => ({ ok: true })), "public");
+  route.post("/auth/verify-email", async (ctx) => identity.verifyEmail((await ctx.body(tokenSchema)).token, ctx.meta).then(() => ({ ok: true })), "public");
   route.post("/auth/resend-verification", async (ctx) => identity.resendVerification(ctx.user).then(() => ({ ok: true })));
   route.post("/auth/password/forgot", async (ctx) => identity.requestPasswordReset((await ctx.body(passwordResetRequestSchema)).email, ctx.meta), "public");
   route.post(
     "/auth/password/reset",
     async (ctx) => {
       const input = await ctx.body(passwordResetConfirmSchema);
-      await identity.resetPassword(input.token, input.password);
+      await identity.resetPassword(input.token, input.password, ctx.meta);
       return { ok: true };
     },
     "public",
@@ -455,6 +465,11 @@ export function registerRoutes(): void {
 
   /* ───────────── Files ───────────── */
   route.post("/files", async (ctx) => {
+    // Refuse oversized bodies before buffering them: the multipart parser would otherwise read everything into memory.
+    // Clients that stream without declaring a size (some native HTTP stacks) are bounded by the reverse proxy's
+    // body limit instead, which every deployment must set (see docs/SECURITY_HARDENING.md).
+    const declared = ctx.req.headers.get("content-length");
+    if (declared !== null && !(Number(declared) <= files.MAX_FILE_BYTES + 64 * 1024)) throw new AppError("VALIDATION", "Files can be up to 10 MB.");
     const form = await ctx.req.formData();
     const file = form.get("file");
     const purpose = z.enum(["verification_evidence", "message_attachment", "request_attachment"]).parse(form.get("purpose"));

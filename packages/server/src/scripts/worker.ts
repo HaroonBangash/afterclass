@@ -1,11 +1,13 @@
 /** npm run dev:worker — runs background jobs on a fixed interval until interrupted. */
-import { closeDb } from "../db";
+import { assertRuntimeRole, closeDb } from "../db";
 import { runWorkerTick } from "../worker";
 
 const intervalMs = Number(process.env.WORKER_INTERVAL_MS ?? 15_000);
 let stopping = false;
 
 async function loop(): Promise<void> {
+  const role = await assertRuntimeRole();
+  if (role.privileged) console.warn(`[worker] connected as privileged role "${role.role}" (allowed outside production only)`);
   console.log(`[worker] started; ticking every ${intervalMs / 1000}s`);
   while (!stopping) {
     const report = await runWorkerTick();

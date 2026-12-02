@@ -1,26 +1,33 @@
 /**
  * Private file storage (MSG-02, NFR-01).
  *
- *  - Files are never publicly addressable. Bytes live under STORAGE_DIR, keyed by a random name.
- *  - Type is validated against an allow-list AND the file's leading bytes, size is capped,
- *    and a content check rejects executables, scripts, macro-enabled documents and the
- *    standard anti-virus test file. Anything that fails is stored as `rejected` and never served.
- *  - Downloads require an authenticated, authorised request that then mints a link valid for
- *    five minutes, bound to the requesting account.
+ * The pipeline, in order. A file is only ever served after the last step succeeds:
  *
- * The content check is a structural validator, not an anti-virus engine. Connecting a real
- * scanner (for example ClamAV) is a production launch requirement — see docs/DEPLOYMENT_GUIDE.md.
- * The storage adapter is local disk; an S3-compatible private bucket is the documented production target.
+ *   1. Limits        size cap, upload rate limit, tenant check.
+ *   2. Structure     type allow-list checked against the file's leading bytes and extension;
+ *                    executables, scripts, macro-enabled documents and PDFs with embedded actions
+ *                    are refused outright (`rejected`, nothing is stored).
+ *   3. Quarantine    the bytes are written under `quarantine/` and recorded as `quarantined`.
+ *   4. Malware scan  the configured scanner (see ../scanner.ts) gives a verdict:
+ *                      clean     -> bytes move to `clean/`, state `clean`
+ *                      infected  -> bytes are deleted, state `infected`, audited
+ *                      no answer -> state `failed`; the worker retries, nothing is released
+ *   5. Download      requires an authenticated, authorised request that mints a link valid for
+ *                    five minutes and bound to the requesting account; authorisation is checked
+ *                    again when the link is used, and only `clean` files outside quarantine are read.
+ *
+ * Files are never publicly addressable, on disk or in a bucket.
  */
 import { createHash } from "node:crypto";
-import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { forbidden, invalid, notFound } from "@afterclass/core";
 import { loadConfig } from "../config";
 import { hasStaffPermission, membershipOf, requireActive, requireMember, type Actor } from "../context";
 import { hmacHex, randomToken, safeEqual } from "../crypto";
-import { exec, maybeOne, one } from "../db";
+import { exec, maybeOne, one, q, tx } from "../db";
 import { audit, rateLimit } from "../platform";
+import { getScanner } from "../scanner";
+import { getStorage } from "../storage";
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
@@ -38,7 +45,8 @@ const EICAR = "X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$
 
 export type FilePurpose = "verification_evidence" | "message_attachment" | "request_attachment";
 
-function scan(bytes: Buffer, mimeType: string, name: string): { clean: boolean; reason?: string } {
+/** Step 2: structural validation. Cheap, deterministic and deliberately strict. It is not a malware scan. */
+function validateStructure(bytes: Buffer, mimeType: string, name: string): { clean: boolean; reason?: string } {
   const rule = ALLOWED[mimeType];
   if (!rule) return { clean: false, reason: "This file type is not accepted." };
   const extension = path.extname(name).toLowerCase();
@@ -69,10 +77,22 @@ function safeName(name: string): string {
   return base.length > 0 ? base : "file";
 }
 
+export type ScanState = "clean" | "pending" | "infected" | "failed" | "rejected";
+
+export interface StoredFile {
+  id: string;
+  name: string;
+  /** Only `clean` files can be attached or downloaded. */
+  scanState: ScanState;
+  reason?: string;
+}
+
+const MAX_SCAN_ATTEMPTS = 10;
+
 export async function storeFile(
   actor: Actor,
   input: { name: string; mimeType: string; bytes: Buffer; purpose: FilePurpose; orgId?: string | null },
-): Promise<{ id: string; name: string; scanState: "clean" | "rejected"; reason?: string }> {
+): Promise<StoredFile> {
   requireMember(actor);
   requireActive(actor);
   await rateLimit(`upload:${actor.accountId}`, 30, 3600);
@@ -81,33 +101,104 @@ export async function storeFile(
   if (input.orgId && !membershipOf(actor, input.orgId)) throw notFound();
 
   const name = safeName(input.name);
-  const result = scan(input.bytes, input.mimeType, name);
-  const storageKey = `${new Date().toISOString().slice(0, 7)}/${randomToken(24)}`;
-  if (result.clean) {
-    const target = path.resolve(loadConfig().storageDir, storageKey);
-    await mkdir(path.dirname(target), { recursive: true });
-    await writeFile(target, input.bytes, { flag: "wx" });
+  const structure = validateStructure(input.bytes, input.mimeType, name);
+  const suffix = `${new Date().toISOString().slice(0, 7)}/${randomToken(24)}`;
+  const sha256 = createHash("sha256").update(input.bytes).digest("hex");
+
+  if (!structure.clean) {
+    // Refused before storage: no bytes are kept, only the record that it was tried.
+    const row = await one<{ id: string }>(
+      `INSERT INTO files (owner_id, org_id, storage_key, original_name, mime_type, size_bytes, sha256, scan_state, purpose, scan_detail)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'rejected', $8, $9) RETURNING id`,
+      [actor.accountId, input.orgId ?? null, `rejected/${suffix}`, name, input.mimeType, input.bytes.length, sha256, input.purpose, structure.reason ?? null],
+    );
+    await audit({ actor, action: "file.rejected", objectType: "file", objectId: row.id, reason: structure.reason, metadata: { purpose: input.purpose } });
+    return { id: row.id, name, scanState: "rejected", reason: structure.reason };
   }
+
+  const quarantineKey = `quarantine/${suffix}`;
+  await getStorage().put(quarantineKey, input.bytes, input.mimeType);
   const row = await one<{ id: string }>(
     `INSERT INTO files (owner_id, org_id, storage_key, original_name, mime_type, size_bytes, sha256, scan_state, purpose)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
-    [
-      actor.accountId,
-      input.orgId ?? null,
-      storageKey,
-      name,
-      input.mimeType,
-      input.bytes.length,
-      createHash("sha256").update(input.bytes).digest("hex"),
-      result.clean ? "clean" : "rejected",
-      input.purpose,
-    ],
+     VALUES ($1, $2, $3, $4, $5, $6, $7, 'quarantined', $8) RETURNING id`,
+    [actor.accountId, input.orgId ?? null, quarantineKey, name, input.mimeType, input.bytes.length, sha256, input.purpose],
   );
-  if (!result.clean) {
-    await audit({ actor, action: "file.rejected", objectType: "file", objectId: row.id, reason: result.reason, metadata: { purpose: input.purpose } });
-    return { id: row.id, name, scanState: "rejected", reason: result.reason };
+
+  // Scan straight away so the common case is immediate; if the scanner is down the worker retries.
+  const state = await scanQuarantinedFile(row.id, input.bytes);
+  if (state === "clean") return { id: row.id, name, scanState: "clean" };
+  if (state === "infected") return { id: row.id, name, scanState: "infected", reason: "The file failed the safety check." };
+  return { id: row.id, name, scanState: "failed", reason: "We could not safety-check this file just now. Please try again in a few minutes." };
+}
+
+/**
+ * Step 4 for one file. Safe to call from several workers: the row is locked, and a file that
+ * another worker holds is skipped. Returns the state the file is left in.
+ */
+export async function scanQuarantinedFile(fileId: string, knownBytes?: Buffer): Promise<"clean" | "infected" | "failed" | "skipped"> {
+  return tx(async () => {
+    const file = await maybeOne<{ id: string; owner_id: string; storage_key: string; mime_type: string; purpose: string }>(
+      `SELECT id, owner_id, storage_key, mime_type, purpose FROM files
+        WHERE id = $1 AND scan_state IN ('quarantined', 'failed') AND deleted_at IS NULL
+        FOR UPDATE SKIP LOCKED`,
+      [fileId],
+    );
+    if (!file || !file.storage_key.startsWith("quarantine/")) return "skipped";
+    const storage = getStorage();
+    const scanner = getScanner();
+    try {
+      const bytes = knownBytes ?? (await storage.get(file.storage_key));
+      const result = await scanner.scan(bytes);
+      if (result.verdict === "infected") {
+        await storage.remove(file.storage_key);
+        await exec(
+          "UPDATE files SET scan_state = 'infected', scanned_at = now(), scan_engine = $2, scan_detail = $3, scan_attempts = scan_attempts + 1 WHERE id = $1",
+          [file.id, scanner.name, result.signature],
+        );
+        await audit({
+          actor: null,
+          actorKind: "system",
+          action: "file.infected",
+          objectType: "file",
+          objectId: file.id,
+          reason: result.signature,
+          metadata: { purpose: file.purpose, owner_id: file.owner_id, engine: scanner.name },
+        });
+        return "infected";
+      }
+      const cleanKey = `clean/${file.storage_key.slice("quarantine/".length)}`;
+      await storage.move(file.storage_key, cleanKey);
+      await exec(
+        "UPDATE files SET scan_state = 'clean', storage_key = $2, scanned_at = now(), scan_engine = $3, scan_detail = NULL, scan_attempts = scan_attempts + 1 WHERE id = $1",
+        [file.id, cleanKey, scanner.name],
+      );
+      return "clean";
+    } catch (error) {
+      // No verdict is not a pass. The file stays where it is and is not served.
+      await exec("UPDATE files SET scan_state = 'failed', scan_detail = $2, scan_attempts = scan_attempts + 1 WHERE id = $1", [
+        file.id,
+        (error as Error).message.slice(0, 300),
+      ]);
+      return "failed";
+    }
+  });
+}
+
+/** Worker job: retry files still waiting for a verdict. */
+export async function scanPendingFiles(limit = 20, minAgeSeconds = 20): Promise<{ clean: number; infected: number; failed: number }> {
+  const pending = await q<{ id: string }>(
+    `SELECT id FROM files
+      WHERE scan_state IN ('quarantined', 'failed') AND deleted_at IS NULL AND scan_attempts < $2
+        AND created_at <= now() - make_interval(secs => $3)
+      ORDER BY created_at LIMIT $1`,
+    [limit, MAX_SCAN_ATTEMPTS, minAgeSeconds],
+  );
+  const tally = { clean: 0, infected: 0, failed: 0 };
+  for (const file of pending) {
+    const state = await scanQuarantinedFile(file.id);
+    if (state !== "skipped") tally[state] += 1;
   }
-  return { id: row.id, name, scanState: "clean" };
+  return tally;
 }
 
 interface FileRow {
@@ -152,8 +243,13 @@ async function assertCanRead(actor: Actor, file: FileRow): Promise<void> {
 
 const LINK_TTL_SECONDS = 300;
 
+/** A key used only for download links, derived from the master key so the two are never interchangeable. */
+function linkKey(): string {
+  return hmacHex(loadConfig().encryptionKey, "afterclass:file-download-link:v1");
+}
+
 function linkSignature(fileId: string, accountId: string, expires: number): string {
-  return hmacHex(loadConfig().encryptionKey, `file:${fileId}:${accountId}:${expires}`);
+  return hmacHex(linkKey(), `file:${fileId}:${accountId}:${expires}`);
 }
 
 /** Mints a five-minute link bound to this account. The link alone is useless to anyone else. */
@@ -189,7 +285,9 @@ export async function readFileContent(
   if (!file) throw notFound();
   // Authorisation is checked again at read time: access can be revoked between minting and use.
   await assertCanRead(actor, file);
-  const bytes = await readFile(path.resolve(loadConfig().storageDir, file.storage_key));
+  // Belt and braces: whatever the row says, bytes in quarantine are never read out to a user.
+  if (file.storage_key.startsWith("quarantine/") || file.storage_key.startsWith("rejected/")) throw notFound();
+  const bytes = await getStorage().get(file.storage_key);
   return { bytes, name: file.original_name, mimeType: file.mime_type };
 }
 
@@ -199,6 +297,6 @@ export async function deleteOwnFile(actor: Actor, fileId: string): Promise<void>
     [fileId, actor.accountId],
   );
   if (!file) throw notFound();
-  await unlink(path.resolve(loadConfig().storageDir, file.storage_key)).catch(() => undefined);
+  await getStorage().remove(file.storage_key);
   await exec("DELETE FROM message_attachments WHERE file_id = $1", [fileId]);
 }

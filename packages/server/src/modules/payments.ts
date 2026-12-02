@@ -27,9 +27,9 @@ import {
 } from "@afterclass/core";
 import { loadConfig } from "../config";
 import { requireMember, requireStaff, requireVerified, type Actor } from "../context";
-import { afterCommit, exec, isUniqueViolation, maybeOne, one, q, tx } from "../db";
+import { afterCommit, exec, isUniqueViolation, maybeOne, one, q, tx, withOrgScope } from "../db";
 import { notify, notifyMany } from "../notify";
-import { audit, clampPage, emit, getSetting, recordTransition, type Page } from "../platform";
+import { audit, clampPage, emit, getSetting, recordTransition, type Page, rateLimit, rateLimitExceeded } from "../platform";
 import {
   markSimulatedEventDelivered,
   simulatedProvider,
@@ -292,7 +292,12 @@ export async function processPaymentWebhook(providerName: string, rawBody: strin
   try {
     event = provider.verifyWebhook(rawBody, signatureHeader);
   } catch (error) {
-    await raiseException("webhook_rejected", { detail: { provider: providerName, reason: (error as Error).message } });
+    // Anyone can post to this address. Record rejections for finance, but cap them so a flood of
+    // forged requests cannot bury the exceptions queue.
+    if (!(await rateLimitExceeded(`webhook-rejected:${providerName}`, 20, 3600))) {
+      await rateLimit(`webhook-rejected:${providerName}`, 20, 3600).catch(() => undefined);
+      await raiseException("webhook_rejected", { detail: { provider: providerName, reason: (error as Error).message } });
+    }
     throw forbidden("Webhook signature could not be verified.");
   }
   return tx(async () => {
@@ -1178,7 +1183,7 @@ export interface PaymentHistoryItem {
   provider: string;
 }
 
-export async function listPaymentHistory(actor: Actor, scope: { orgId?: string }, page?: Partial<Page>): Promise<PaymentHistoryItem[]> {
+async function listPaymentHistoryUnscoped(actor: Actor, scope: { orgId?: string }, page?: Partial<Page>): Promise<PaymentHistoryItem[]> {
   const { limit, offset } = clampPage(page);
   if (scope.orgId) assertBuyerScope(actor, { buyer_id: "", org_id: scope.orgId }, "org.billing.view");
   return q<PaymentHistoryItem>(
@@ -1210,7 +1215,7 @@ const INVOICE_SELECT = `SELECT i.id, i.number, i.kind, i.booking_id, i.currency,
     i.billed_to, i.issued_at, (b.scope_snapshot ->> 'title') AS booking_title
   FROM invoices i JOIN bookings b ON b.id = i.booking_id`;
 
-export async function listInvoices(actor: Actor, scope: { orgId?: string }, page?: Partial<Page>): Promise<InvoiceView[]> {
+async function listInvoicesUnscoped(actor: Actor, scope: { orgId?: string }, page?: Partial<Page>): Promise<InvoiceView[]> {
   const { limit, offset } = clampPage(page);
   if (scope.orgId) {
     assertBuyerScope(actor, { buyer_id: "", org_id: scope.orgId }, "org.billing.view");
@@ -1507,4 +1512,16 @@ export async function countOpenFinanceWork(): Promise<{ cases: number; exception
             (SELECT count(*)::int FROM transfers WHERE state IN ('eligible', 'failed')) AS payouts`,
   );
   return row;
+}
+
+/** Database-pinned to the organisation (see withOrgScope). */
+export function listPaymentHistory(...args: Parameters<typeof listPaymentHistoryUnscoped>): ReturnType<typeof listPaymentHistoryUnscoped> {
+  const orgId = args[1].orgId;
+  return (orgId ? withOrgScope(orgId, () => listPaymentHistoryUnscoped(...args)) : listPaymentHistoryUnscoped(...args)) as ReturnType<typeof listPaymentHistoryUnscoped>;
+}
+
+/** Database-pinned to the organisation (see withOrgScope). */
+export function listInvoices(...args: Parameters<typeof listInvoicesUnscoped>): ReturnType<typeof listInvoicesUnscoped> {
+  const orgId = args[1].orgId;
+  return (orgId ? withOrgScope(orgId, () => listInvoicesUnscoped(...args)) : listInvoicesUnscoped(...args)) as ReturnType<typeof listInvoicesUnscoped>;
 }

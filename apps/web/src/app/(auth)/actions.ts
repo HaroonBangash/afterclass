@@ -56,7 +56,7 @@ export async function registerAction(_state: ActionState, formData: FormData): P
 export async function verifyEmailAction(_state: ActionState, formData: FormData): Promise<ActionState> {
   return run(formData, async () => {
     const { token } = tokenSchema.parse({ token: str(formData, "token") });
-    await identity.verifyEmail(token);
+    await identity.verifyEmail(token, await requestMeta());
     const actor = await getActor();
     redirect(actor ? "/app?verified=1" : "/login?verified=1");
   });
@@ -81,7 +81,7 @@ export async function forgotPasswordAction(_state: ActionState, formData: FormDa
 export async function resetPasswordAction(_state: ActionState, formData: FormData): Promise<ActionState> {
   return run(formData, async () => {
     const input = passwordResetConfirmSchema.parse({ token: str(formData, "token"), password: formData.get("password") });
-    await identity.resetPassword(input.token, input.password);
+    await identity.resetPassword(input.token, input.password, await requestMeta());
     redirect("/login?reset=1");
   });
 }
@@ -118,7 +118,7 @@ export async function confirmMfaSetupAction(_state: ActionState, formData: FormD
 export async function acceptStaffInviteAction(_state: ActionState, formData: FormData): Promise<ActionState> {
   return run(formData, async () => {
     const input = passwordResetConfirmSchema.parse({ token: str(formData, "token"), password: formData.get("password") });
-    await identity.acceptStaffInvite(input.token, input.password);
+    await identity.acceptStaffInvite(input.token, input.password, await requestMeta());
     redirect("/login?invited=1");
   });
 }

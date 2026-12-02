@@ -12,7 +12,7 @@
  */
 import { conflict, forbidden, invalid, notFound, screenText } from "@afterclass/core";
 import { requireActive, requireMember, requireOrg, requireVerified, type Actor } from "../context";
-import { exec, maybeOne, one, q, tx } from "../db";
+import { exec, maybeOne, one, q, tx, withOrgScope } from "../db";
 import { notifyMany } from "../notify";
 import { clampPage, rateLimit, type Page } from "../platform";
 import { openScreeningCase } from "./moderation";
@@ -106,7 +106,7 @@ export interface ConversationSummary {
   unread: number;
 }
 
-export async function listConversations(actor: Actor, scope: { orgId?: string }, page?: Partial<Page>): Promise<ConversationSummary[]> {
+async function listConversationsUnscoped(actor: Actor, scope: { orgId?: string }, page?: Partial<Page>): Promise<ConversationSummary[]> {
   requireMember(actor);
   const { limit, offset } = clampPage(page);
   let where: string;
@@ -289,4 +289,10 @@ export async function unreadMessageCount(actor: Actor): Promise<number> {
     [actor.accountId],
   );
   return row.n;
+}
+
+/** Database-pinned to the organisation (see withOrgScope). */
+export function listConversations(...args: Parameters<typeof listConversationsUnscoped>): ReturnType<typeof listConversationsUnscoped> {
+  const orgId = args[1].orgId;
+  return (orgId ? withOrgScope(orgId, () => listConversationsUnscoped(...args)) : listConversationsUnscoped(...args)) as ReturnType<typeof listConversationsUnscoped>;
 }

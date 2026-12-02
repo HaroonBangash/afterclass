@@ -240,6 +240,11 @@ export async function submitTalentApplication(
       throw invalid("Add at least one piece of evidence (for example a qualification or a professional profile we can check).");
     }
     for (const item of input.evidence) {
+      // Staff open these links from the console, so only ordinary web addresses are stored:
+      // never javascript:, data: or any other scheme a browser might execute.
+      if (item.referenceUrl && !/^https?:\/\/[^\s<>"']+\.[^\s<>"']+$/i.test(item.referenceUrl)) {
+        throw invalid("Evidence links must be full web addresses starting with https://", { referenceUrl: "Enter a full web address starting with https://" });
+      }
       if (item.fileId) {
         const file = await maybeOne<{ scan_state: string }>(
           "SELECT scan_state FROM files WHERE id = $1 AND owner_id = $2 AND purpose = 'verification_evidence' AND deleted_at IS NULL",

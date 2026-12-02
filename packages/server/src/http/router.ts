@@ -16,6 +16,7 @@ import { z } from "zod";
 import { loadConfig } from "../config";
 import { requireAuthenticated, type Actor } from "../context";
 import { authenticate, type RequestMeta } from "../modules/identity";
+import { clientIp } from "./client-ip";
 
 export type AuthMode = "public" | "session" | "partial";
 
@@ -148,7 +149,7 @@ export function clearSessionCookie(): string {
  * unsafe request authenticated by cookie must come from our own origin.
  * Bearer-token requests are not affected (the token is not ambient).
  */
-function assertSameOrigin(req: Request, url: URL): void {
+export function assertSameOrigin(req: Request, url: URL, cookieAuthenticated: boolean): void {
   const allowed = new Set([url.origin, new URL(loadConfig().appUrl).origin]);
   const origin = req.headers.get("origin");
   if (origin) {
@@ -157,9 +158,10 @@ function assertSameOrigin(req: Request, url: URL): void {
   }
   const site = req.headers.get("sec-fetch-site");
   if (site && site !== "same-origin" && site !== "none") throw new AppError("FORBIDDEN", "Cross-site request blocked.");
-  if (!site) {
+  if (!site && cookieAuthenticated) {
     // No Origin and no Fetch Metadata: not a modern browser form post from another site, but refuse anyway unless
-    // the caller sent the explicit header our own clients always set.
+    // the caller sent the explicit header our own clients always set. (Server-to-server callers such as the payment
+    // provider's webhook carry no cookie and are authenticated by signature instead.)
     if (req.headers.get("x-afterclass-client") === null) throw new AppError("FORBIDDEN", "Cross-site request blocked.");
   }
 }
@@ -200,7 +202,7 @@ export async function handleApiRequest(req: Request, options: { basePath?: strin
     const actor = await authenticate(bearer ?? cookieToken);
 
     const unsafe = method !== "GET" && method !== "HEAD";
-    if (unsafe && via === "cookie" && actor) assertSameOrigin(req, url);
+    if (unsafe && via === "cookie" && actor) assertSameOrigin(req, url, true);
 
     if (matched.auth !== "public") {
       requireAuthenticated(actor);
@@ -236,7 +238,7 @@ export async function handleApiRequest(req: Request, options: { basePath?: strin
       params,
       query: url.searchParams,
       meta: {
-        ip: req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? req.headers.get("x-real-ip"),
+        ip: clientIp((name) => req.headers.get(name)),
         userAgent: req.headers.get("user-agent"),
       },
       actor,

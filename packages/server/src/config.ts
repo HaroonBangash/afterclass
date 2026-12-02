@@ -33,6 +33,21 @@ export interface Config {
     signingSecret: string;
   };
   storageDir: string;
+  /** Where private uploads live. `local` is single-instance only; `s3` is any S3-compatible private bucket. */
+  storage: {
+    adapter: "local" | "s3";
+    s3: { bucket: string; region: string; endpoint: string | null; accessKeyId: string | null; secretAccessKey: string | null; forcePathStyle: boolean } | null;
+  };
+  /**
+   * Malware scanning for uploads. `clamav` talks to a clamd daemon. `development` is a
+   * structural check plus the EICAR test signature: it is NOT an antivirus engine.
+   */
+  scanner: { adapter: "clamav" | "development"; host: string; port: number; timeoutMs: number };
+  /**
+   * How many reverse proxies in front of the app append to X-Forwarded-For. The client
+   * address is read that many entries from the right; 0 ignores forwarding headers entirely.
+   */
+  trustedProxyHops: number;
   /** Salt for hashing IP addresses before they are stored with a session. */
   ipHashSalt: string;
 }
@@ -114,6 +129,39 @@ export function loadConfig(): Config {
     );
   }
 
+  const storageAdapter = readEnv("STORAGE_ADAPTER") === "s3" ? "s3" : "local";
+  let s3: Config["storage"]["s3"] = null;
+  if (storageAdapter === "s3") {
+    const bucket = readEnv("S3_BUCKET");
+    if (!bucket) throw new Error("S3_BUCKET is required when STORAGE_ADAPTER=s3");
+    s3 = {
+      bucket,
+      region: readEnv("S3_REGION") ?? "auto",
+      endpoint: readEnv("S3_ENDPOINT") ?? null,
+      accessKeyId: readEnv("S3_ACCESS_KEY_ID") ?? null,
+      secretAccessKey: readEnv("S3_SECRET_ACCESS_KEY") ?? null,
+      forcePathStyle: readEnv("S3_FORCE_PATH_STYLE") === "1",
+    };
+    if ((s3.accessKeyId === null) !== (s3.secretAccessKey === null)) {
+      throw new Error("Set both S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY, or neither (to use the host's instance credentials).");
+    }
+  }
+
+  const scannerName = readEnv("FILE_SCANNER") ?? (readEnv("CLAMAV_HOST") ? "clamav" : "development");
+  if (scannerName !== "clamav" && scannerName !== "development") {
+    throw new Error(`FILE_SCANNER=${scannerName} is not available. Use 'clamav' or 'development'.`);
+  }
+  if (scannerName === "clamav" && !readEnv("CLAMAV_HOST")) throw new Error("CLAMAV_HOST is required when FILE_SCANNER=clamav");
+  if (env === "production" && scannerName !== "clamav" && readEnv("FILE_SCANNER_ACCEPT_RISK") !== "synthetic-data-only") {
+    throw new Error(
+      "Production needs a real malware scanner: set FILE_SCANNER=clamav and CLAMAV_HOST. The development scanner is not an antivirus engine. " +
+        "A staging site holding only synthetic data may set FILE_SCANNER=development with FILE_SCANNER_ACCEPT_RISK=synthetic-data-only (see docs/SECURITY_HARDENING.md).",
+    );
+  }
+
+  const hops = Number(readEnv("TRUSTED_PROXY_HOPS") ?? 1);
+  if (!Number.isInteger(hops) || hops < 0 || hops > 5) throw new Error("TRUSTED_PROXY_HOPS must be a whole number from 0 to 5");
+
   cached = {
     env,
     appUrl,
@@ -141,6 +189,14 @@ export function loadConfig(): Config {
       signingSecret: requireSecret(env, "AUTOMATION_SIGNING_SECRET", DEV_DEFAULTS.automationSigningSecret),
     },
     storageDir: readEnv("STORAGE_DIR") ?? ".data/storage",
+    storage: { adapter: storageAdapter, s3 },
+    scanner: {
+      adapter: scannerName,
+      host: readEnv("CLAMAV_HOST") ?? "127.0.0.1",
+      port: Number(readEnv("CLAMAV_PORT") ?? 3310),
+      timeoutMs: Number(readEnv("CLAMAV_TIMEOUT_MS") ?? 30_000),
+    },
+    trustedProxyHops: hops,
     ipHashSalt: requireSecret(env, "IP_HASH_SALT", DEV_DEFAULTS.ipHashSalt),
   };
   return cached;

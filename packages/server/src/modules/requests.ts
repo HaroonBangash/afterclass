@@ -19,7 +19,7 @@ import {
   type ScreeningResult,
 } from "@afterclass/core";
 import { requireApprovedTalent, requireOrg, requireStaff, requireStudent, type Actor } from "../context";
-import { exec, isUniqueViolation, maybeOne, one, q, tx } from "../db";
+import { exec, isUniqueViolation, maybeOne, one, q, tx, withOrgScope } from "../db";
 import { notify, notifyMany } from "../notify";
 import { audit, clampPage, emit, getSetting, rateLimit, recordTransition, type Page } from "../platform";
 import { currentFeeRates } from "./fees";
@@ -350,7 +350,7 @@ export async function cancelRequest(actor: Actor, requestId: string, reason: str
   });
 }
 
-export async function listMyRequests(
+async function listMyRequestsUnscoped(
   actor: Actor,
   scope: { orgId?: string; states?: string[] },
   page?: Partial<Page>,
@@ -910,4 +910,10 @@ export async function expireStaleMarketplaceItems(): Promise<{ requests: number;
     }
     return { requests: requests.length, proposals: proposals.length };
   });
+}
+
+/** Database-pinned to the organisation (see withOrgScope). */
+export function listMyRequests(...args: Parameters<typeof listMyRequestsUnscoped>): ReturnType<typeof listMyRequestsUnscoped> {
+  const orgId = args[1].orgId;
+  return (orgId ? withOrgScope(orgId, () => listMyRequestsUnscoped(...args)) : listMyRequestsUnscoped(...args)) as ReturnType<typeof listMyRequestsUnscoped>;
 }

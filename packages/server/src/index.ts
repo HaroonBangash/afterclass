@@ -44,6 +44,7 @@ export {
   type ActorMembership,
 } from "./context";
 export { closeDb, getPool, q, tx } from "./db";
+export { clientIp } from "./http/client-ip";
 export { listRoutes, parseCookies, sessionCookie, clearSessionCookie } from "./http/router";
 export { sessionSummary, workspacesFor } from "./http/routes";
 export { audit, getAllSettings, getSetting, listTransitions, rateLimit } from "./platform";

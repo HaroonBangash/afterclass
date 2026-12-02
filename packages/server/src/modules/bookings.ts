@@ -17,7 +17,7 @@ import {
   type ScheduleSessionInput,
 } from "@afterclass/core";
 import { hasStaffPermission, membershipOf, requireActive, requireMember, requireStaff, requireVerified, type Actor } from "../context";
-import { advisoryLock, exec, isUniqueViolation, maybeOne, one, q, tx } from "../db";
+import { advisoryLock, exec, isUniqueViolation, maybeOne, one, q, tx, withOrgScope } from "../db";
 import { notify, notifyMany } from "../notify";
 import { audit, clampPage, emit, getSetting, listTransitions, recordTransition, type Page, type TransitionRecord } from "../platform";
 import { currentFeeRates } from "./fees";
@@ -439,7 +439,7 @@ export interface BookingListItem {
   open_case: boolean;
 }
 
-export async function listBookings(
+async function listBookingsUnscoped(
   actor: Actor,
   scope: { as: "student" } | { as: "talent" } | { as: "partner"; orgId: string },
   filter: { states?: string[] } = {},
@@ -1013,4 +1013,10 @@ export async function advanceSessions(): Promise<{ started: number; reminders: n
     }
     return { started: started.length, reminders: due.length };
   });
+}
+
+/** Database-pinned to the organisation (see withOrgScope). */
+export function listBookings(...args: Parameters<typeof listBookingsUnscoped>): ReturnType<typeof listBookingsUnscoped> {
+  const orgId = args[1].as === "partner" ? args[1].orgId : undefined;
+  return (orgId ? withOrgScope(orgId, () => listBookingsUnscoped(...args)) : listBookingsUnscoped(...args)) as ReturnType<typeof listBookingsUnscoped>;
 }

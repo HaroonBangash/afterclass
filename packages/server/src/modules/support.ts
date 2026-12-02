@@ -7,7 +7,7 @@ import { loadConfig } from "../config";
 import { hmacHex } from "../crypto";
 import { sendMail } from "../mail";
 import { membershipOf, requireMember, requireStaff, type Actor } from "../context";
-import { exec, maybeOne, one, q, tx } from "../db";
+import { exec, maybeOne, one, q, tx, withOrgScope } from "../db";
 import { notify } from "../notify";
 import { audit, clampPage, emit, rateLimit, type Page } from "../platform";
 
@@ -59,7 +59,7 @@ export async function createTicket(
   });
 }
 
-export async function listMyTickets(actor: Actor, scope: { orgId?: string } = {}): Promise<TicketView[]> {
+async function listMyTicketsUnscoped(actor: Actor, scope: { orgId?: string } = {}): Promise<TicketView[]> {
   requireMember(actor);
   if (scope.orgId) {
     const membership = membershipOf(actor, scope.orgId);
@@ -179,4 +179,10 @@ ${input.message}`,
     template: "contact_form",
   });
   await audit({ actor: null, actorKind: "system", action: "contact.message_received", objectType: "contact", objectId: "public-form", metadata: { topic: input.topic.slice(0, 80), env: loadConfig().env } });
+}
+
+/** Database-pinned to the organisation (see withOrgScope). */
+export function listMyTickets(...args: Parameters<typeof listMyTicketsUnscoped>): ReturnType<typeof listMyTicketsUnscoped> {
+  const orgId = args[1]?.orgId;
+  return (orgId ? withOrgScope(orgId, () => listMyTicketsUnscoped(...args)) : listMyTicketsUnscoped(...args)) as ReturnType<typeof listMyTicketsUnscoped>;
 }

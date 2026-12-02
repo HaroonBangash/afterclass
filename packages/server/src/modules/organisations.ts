@@ -18,7 +18,7 @@ import {
 } from "@afterclass/core";
 import { requireActive, requireMember, requireOrg, requireVerified, type Actor } from "../context";
 import { randomToken, sha256Hex } from "../crypto";
-import { advisoryLock, exec, maybeOne, one, q, tx } from "../db";
+import { advisoryLock, exec, maybeOne, one, q, tx, withOrgScope } from "../db";
 import { appLink, sendMail } from "../mail";
 import { notify } from "../notify";
 import { audit, emit, rateLimit, recordTransition } from "../platform";
@@ -100,7 +100,7 @@ export async function applyAsOrganisation(actor: Actor, input: OrgApplicationInp
   });
 }
 
-export async function getOrganisation(actor: Actor, orgId: string): Promise<OrganisationView & { myRole: OrgRole }> {
+async function getOrganisationUnscoped(actor: Actor, orgId: string): Promise<OrganisationView & { myRole: OrgRole }> {
   const membership = requireOrg(actor, orgId, "org.view");
   const org = await maybeOne<OrganisationView>(`SELECT ${ORG_COLUMNS} FROM organisations WHERE id = $1`, [orgId]);
   if (!org) throw notFound();
@@ -163,7 +163,7 @@ export interface InvitationView {
   state: "pending" | "accepted" | "revoked" | "expired";
 }
 
-export async function listTeam(actor: Actor, orgId: string): Promise<{ members: MemberView[]; invitations: InvitationView[] }> {
+async function listTeamUnscoped(actor: Actor, orgId: string): Promise<{ members: MemberView[]; invitations: InvitationView[] }> {
   requireOrg(actor, orgId, "org.team");
   const members = await q<MemberView>(
     `SELECT m.account_id, a.display_name, a.email, m.role, m.status, m.created_at
@@ -314,7 +314,7 @@ const LEARNER_COLUMNS = `id, pseudonym, label, purpose, authority_basis, authori
   data_sharing_basis, authority_expires_at, revoked_at, created_at,
   (revoked_at IS NULL AND (authority_expires_at IS NULL OR authority_expires_at >= current_date)) AS usable`;
 
-export async function listLearnerRefs(actor: Actor, orgId: string): Promise<LearnerRefView[]> {
+async function listLearnerRefsUnscoped(actor: Actor, orgId: string): Promise<LearnerRefView[]> {
   requireOrg(actor, orgId, "org.learners.view");
   return q<LearnerRefView>(`SELECT ${LEARNER_COLUMNS} FROM learner_refs WHERE org_id = $1 ORDER BY created_at DESC`, [orgId]);
 }
@@ -386,7 +386,7 @@ export async function removePreferredTalent(actor: Actor, orgId: string, talentI
   await exec("DELETE FROM preferred_talent WHERE org_id = $1 AND talent_id = $2", [orgId, talentId]);
 }
 
-export async function listPreferredTalentIds(actor: Actor, orgId: string): Promise<Array<{ talent_id: string; note: string | null }>> {
+async function listPreferredTalentIdsUnscoped(actor: Actor, orgId: string): Promise<Array<{ talent_id: string; note: string | null }>> {
   requireOrg(actor, orgId, "org.view");
   return q("SELECT talent_id, note FROM preferred_talent WHERE org_id = $1 ORDER BY created_at DESC", [orgId]);
 }
@@ -404,7 +404,7 @@ export interface OrgOverview {
 }
 
 /** PAR-01: every figure is limited to this organisation; a new organisation shows zeros. */
-export async function getOrgOverview(actor: Actor, orgId: string): Promise<OrgOverview> {
+async function getOrgOverviewUnscoped(actor: Actor, orgId: string): Promise<OrgOverview> {
   const membership = requireOrg(actor, orgId, "org.view");
   const row = await one<{
     active_bookings: number;
@@ -440,7 +440,7 @@ export async function getOrgOverview(actor: Actor, orgId: string): Promise<OrgOv
 }
 
 /** Spending by month and by subject for the organisation's own bookings (PAR-07). */
-export async function getOrgSpending(actor: Actor, orgId: string) {
+async function getOrgSpendingUnscoped(actor: Actor, orgId: string) {
   requireOrg(actor, orgId, "org.reports.view");
   const byMonth = await q<{ month: string; spend_minor: number; bookings: number }>(
     `SELECT to_char(date_trunc('month', p.captured_at), 'YYYY-MM') AS month,
@@ -459,4 +459,40 @@ export async function getOrgSpending(actor: Actor, orgId: string) {
     [orgId],
   );
   return { byMonth, bySubject };
+}
+
+/** Database-pinned to the organisation (see withOrgScope). */
+export function getOrganisation(...args: Parameters<typeof getOrganisationUnscoped>): ReturnType<typeof getOrganisationUnscoped> {
+  const orgId = args[1];
+  return (orgId ? withOrgScope(orgId, () => getOrganisationUnscoped(...args)) : getOrganisationUnscoped(...args)) as ReturnType<typeof getOrganisationUnscoped>;
+}
+
+/** Database-pinned to the organisation (see withOrgScope). */
+export function listTeam(...args: Parameters<typeof listTeamUnscoped>): ReturnType<typeof listTeamUnscoped> {
+  const orgId = args[1];
+  return (orgId ? withOrgScope(orgId, () => listTeamUnscoped(...args)) : listTeamUnscoped(...args)) as ReturnType<typeof listTeamUnscoped>;
+}
+
+/** Database-pinned to the organisation (see withOrgScope). */
+export function listLearnerRefs(...args: Parameters<typeof listLearnerRefsUnscoped>): ReturnType<typeof listLearnerRefsUnscoped> {
+  const orgId = args[1];
+  return (orgId ? withOrgScope(orgId, () => listLearnerRefsUnscoped(...args)) : listLearnerRefsUnscoped(...args)) as ReturnType<typeof listLearnerRefsUnscoped>;
+}
+
+/** Database-pinned to the organisation (see withOrgScope). */
+export function listPreferredTalentIds(...args: Parameters<typeof listPreferredTalentIdsUnscoped>): ReturnType<typeof listPreferredTalentIdsUnscoped> {
+  const orgId = args[1];
+  return (orgId ? withOrgScope(orgId, () => listPreferredTalentIdsUnscoped(...args)) : listPreferredTalentIdsUnscoped(...args)) as ReturnType<typeof listPreferredTalentIdsUnscoped>;
+}
+
+/** Database-pinned to the organisation (see withOrgScope). */
+export function getOrgOverview(...args: Parameters<typeof getOrgOverviewUnscoped>): ReturnType<typeof getOrgOverviewUnscoped> {
+  const orgId = args[1];
+  return (orgId ? withOrgScope(orgId, () => getOrgOverviewUnscoped(...args)) : getOrgOverviewUnscoped(...args)) as ReturnType<typeof getOrgOverviewUnscoped>;
+}
+
+/** Database-pinned to the organisation (see withOrgScope). */
+export function getOrgSpending(...args: Parameters<typeof getOrgSpendingUnscoped>): ReturnType<typeof getOrgSpendingUnscoped> {
+  const orgId = args[1];
+  return (orgId ? withOrgScope(orgId, () => getOrgSpendingUnscoped(...args)) : getOrgSpendingUnscoped(...args)) as ReturnType<typeof getOrgSpendingUnscoped>;
 }

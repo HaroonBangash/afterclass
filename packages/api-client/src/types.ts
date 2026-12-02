@@ -660,7 +660,8 @@ export interface ConversationView {
 export interface StoredFile {
   id: string;
   name: string;
-  scanState: "clean" | "rejected";
+  /** Only "clean" files can be attached or downloaded. */
+  scanState: "clean" | "pending" | "infected" | "failed" | "rejected";
   reason?: string;
 }
 
