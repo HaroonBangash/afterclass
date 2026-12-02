@@ -26,6 +26,20 @@ If the server **already runs a web server on ports 80/443**, leave out `--profil
 The app then listens on `127.0.0.1:3100` (and the mail inbox on `127.0.0.1:8125`); point
 the existing proxy at those and add the header `X-Robots-Tag: noindex, nofollow`.
 
+### Behind an existing nginx
+
+This is how the current staging server is set up: the stack runs without the `caddy`
+profile on `127.0.0.1:3210`, and one nginx site proxies to it (`/` → the web port,
+`/_mail` → the Mailpit port) with `X-Forwarded-For`, `X-Forwarded-Proto` and
+`X-Robots-Tag: noindex` set, and a certificate from `certbot --nginx`.
+
+When the repository is private, copy the code up instead of cloning:
+
+```
+git archive --format=tar HEAD | ssh <user>@<server> 'tar -x -C /opt/afterclass'
+ssh <user>@<server> 'cd /opt/afterclass/deploy/staging && docker compose up -d --build'
+```
+
 ## Signing in
 
 - Demo accounts are listed in the main README; the password is `DEMO_PASSWORD` in `.env`, not the one in the README.

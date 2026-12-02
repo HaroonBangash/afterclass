@@ -2,6 +2,12 @@
 
 Newest first. Keep entries short; link to the matrix and testing report for detail.
 
+## 2 December 2026 — repository and staging
+
+- Code pushed to a private GitHub repository (business documents excluded).
+- Docker image and single-VPS staging stack added (`deploy/staging/`).
+- Staging deployed on the owner's VPS behind the existing nginx, with its own certificate, generated secrets, a staging-only demo password, a mail catcher and `noindex` headers. Verified: public pages, API health, student sign-in and staff two-step sign-in in a real browser. Existing sites on the server were not modified.
+
 ## 2 December 2026 — integration and handover
 
 - Integrated the mobile app, operations console, public site and the talent and partner workspaces.
