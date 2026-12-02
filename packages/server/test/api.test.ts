@@ -401,6 +401,48 @@ describe("automation interface (AUTO-01)", () => {
     expect(JSON.stringify(result)).not.toContain(optedOut.student.email);
   });
 
+  it("only treats an event as delivered when the receiver explicitly acknowledges it", async () => {
+    // n8n answers 200 with an empty body when a workflow fails before its respond node.
+    const { createServer } = await import("node:http");
+    let mode: "empty" | "ack" | "rejected" = "empty";
+    const server = createServer((req, res) => {
+      req.resume();
+      req.on("end", () => {
+        if (mode === "rejected") res.writeHead(401, { "content-type": "application/json" }).end('{"received":false,"error":"Signature mismatch"}');
+        else if (mode === "ack") res.writeHead(200, { "content-type": "application/json" }).end('{"received":true}');
+        else res.writeHead(200).end();
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const config = loadConfig();
+    const previous = config.automation.webhookUrl;
+    config.automation.webhookUrl = `http://127.0.0.1:${(server.address() as { port: number }).port}/webhook/afterclass-events`;
+    try {
+      await ownerQuery("UPDATE outbox SET delivered_at = now() WHERE delivered_at IS NULL");
+      const student = await createMember();
+      await requests.createRequest(student.actor, REQUEST_INPUT, { submit: true });
+
+      const silent = await automation.dispatchOutbox();
+      expect(silent.delivered).toBe(0);
+      expect(silent.failed).toBeGreaterThanOrEqual(1);
+      const [row] = await q<{ last_error: string; delivered_at: string | null }>("SELECT last_error, delivered_at FROM outbox WHERE delivered_at IS NULL ORDER BY occurred_at DESC LIMIT 1");
+      expect(row!.last_error).toMatch(/without acknowledging/);
+
+      mode = "rejected";
+      await ownerQuery("UPDATE outbox SET available_at = now(), locked_until = NULL WHERE delivered_at IS NULL");
+      expect((await automation.dispatchOutbox()).delivered).toBe(0);
+
+      mode = "ack";
+      await ownerQuery("UPDATE outbox SET available_at = now(), locked_until = NULL WHERE delivered_at IS NULL");
+      const acknowledged = await automation.dispatchOutbox();
+      expect(acknowledged.delivered).toBeGreaterThanOrEqual(1);
+      expect(acknowledged.failed).toBe(0);
+    } finally {
+      config.automation.webhookUrl = previous;
+      await new Promise((resolve) => server.close(resolve));
+    }
+  });
+
   it("delivers signed events from the outbox, retries with backoff, dead-letters and replays with an audit entry", async () => {
     const config = loadConfig();
     const previous = config.automation.webhookUrl;
