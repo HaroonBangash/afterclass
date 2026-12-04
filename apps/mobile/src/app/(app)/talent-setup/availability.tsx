@@ -137,7 +137,7 @@ function Editor({ profile, query }: { profile: MyTalentProfile; query: Query<MyT
               ) : (
                 profile.portfolio.map((item) => (
                   <Card key={item.id}>
-                    <Row style={{ justifyContent: "space-between" }}>
+                    <Row spread>
                       <Txt variant="bodyStrong" style={styles.flex}>
                         {item.title}
                       </Txt>

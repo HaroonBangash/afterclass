@@ -4,7 +4,7 @@
  * Writes screenshots and report.json to .data/mobile-web/. See lib.mjs for what this does and does not prove.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { APP, PASSWORD, go, launch, newPhone, signIn, visibleText } from "./lib.mjs";
+import { APP, PASSWORD, clippedElements, go, launch, newPhone, signIn, visibleText } from "./lib.mjs";
 
 const API = process.env.API_URL ?? "http://localhost:3000/api/v1";
 const OUT = process.env.MOBILE_CHECK_OUT ?? ".data/mobile-web";
@@ -35,13 +35,15 @@ async function sweep(page, role, routes) {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     const name = `${role}${route.replace(/[^a-z0-9]+/gi, "_")}`.slice(0, 90);
     await page.screenshot({ path: `${OUT}/${name}.png` });
-    const verdict = BAD.test(text) ? "ERROR_TEXT" : stuck ? "STUCK_LOADING" : text.length < 20 ? "BLANK" : overflow > 2 ? "OVERFLOW" : "ok";
+    const clipped = await clippedElements(page);
+    const verdict = BAD.test(text) ? "ERROR_TEXT" : stuck ? "STUCK_LOADING" : clipped.length > 0 ? "CLIPPED" : text.length < 20 ? "BLANK" : overflow > 2 ? "OVERFLOW" : "ok";
     report.screens.push({ role, route, verdict, overflow, chars: text.length, head: text.slice(0, 110).replace(/\n/g, " | ") });
     console.log(`${verdict.padEnd(10)} ${role} ${route}  «${text.slice(0, 70).replace(/\n/g, " | ")}»`);
   }
 }
 
 async function flow(name, fn) {
+  if (process.env.LAYOUT_ONLY === "1") return;
   try {
     const note = await fn();
     report.flows.push({ name, result: "pass", note: note ?? "" });

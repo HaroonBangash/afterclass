@@ -105,7 +105,7 @@ function BookingBody({ booking, query }: { booking: BookingView; query: Query<Bo
   return (
     <Screen refreshing={query.refreshing} onRefresh={() => void query.refresh()}>
       <Card>
-        <Row style={{ justifyContent: "space-between" }}>
+        <Row spread>
           <Txt variant="caption">{(booking.subject || "Learning support").toUpperCase()}</Txt>
           <StatusPill label={booking.open_case ? "Under review" : status.label} tone={booking.open_case ? "danger" : status.tone} />
         </Row>
@@ -163,7 +163,7 @@ function BookingBody({ booking, query }: { booking: BookingView; query: Query<Bo
         .filter((s) => s.status !== "proposed")
         .map((session) => (
           <Card key={session.id}>
-            <Row style={{ justifyContent: "space-between" }}>
+            <Row spread>
               <Txt variant="bodyStrong" style={{ flex: 1 }}>
                 {when(session.starts_at)}
               </Txt>
@@ -209,7 +209,7 @@ function BookingBody({ booking, query }: { booking: BookingView; query: Query<Bo
       )}
       {!isTalent && booking.payment ? (
         <Card>
-          <Row style={{ justifyContent: "space-between" }}>
+          <Row spread>
             <Txt variant="bodyStrong">Payment</Txt>
             <StatusPill label={labelise(booking.payment.state)} tone={booking.payment.state === "captured" ? "positive" : booking.payment.state === "failed" ? "danger" : "info"} />
           </Row>
@@ -219,7 +219,7 @@ function BookingBody({ booking, query }: { booking: BookingView; query: Query<Bo
       ) : null}
       {booking.payout ? (
         <Card>
-          <Row style={{ justifyContent: "space-between" }}>
+          <Row spread>
             <Txt variant="bodyStrong">Payout</Txt>
             <StatusPill {...payoutStatus(booking.payout.state)} />
           </Row>

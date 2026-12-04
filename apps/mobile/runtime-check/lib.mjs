@@ -22,7 +22,7 @@ export async function launch() {
 
 export async function newPhone(browser, label) {
   const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
+    viewport: { width: Number(process.env.PHONE_WIDTH ?? 390), height: 844 },
     deviceScaleFactor: 2,
     hasTouch: true,
     isMobile: true,
@@ -68,4 +68,31 @@ export async function signIn(page, email, password = PASSWORD) {
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForFunction(() => !location.pathname.includes("sign-in"), null, { timeout: 20000 });
   await page.waitForTimeout(1500);
+}
+
+/**
+ * Elements that stick out of the screen or out of the card that holds them (for example a status
+ * pill wider than the space left beside a title). Document-level overflow does not catch these,
+ * because the card clips nothing and the page itself does not scroll sideways.
+ */
+export async function clippedElements(page) {
+  return page.evaluate(() => {
+    const out = [];
+    const width = window.innerWidth;
+    for (const el of document.querySelectorAll("[aria-label^='Status:'], [role='button'], button, a, [dir='auto']")) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      if (r.bottom < 0 || r.top > window.innerHeight * 6) continue;
+      let host = el.parentElement;
+      // nearest ancestor that draws a border or background: the card or panel the element lives in
+      while (host && host !== document.body) {
+        const cs = getComputedStyle(host);
+        if ((parseFloat(cs.borderTopWidth) > 0 || (cs.backgroundColor !== "rgba(0, 0, 0, 0)" && cs.backgroundColor !== "transparent")) && host.getBoundingClientRect().width > r.width * 0.6) break;
+        host = host.parentElement;
+      }
+      const limit = host && host !== document.body ? Math.min(host.getBoundingClientRect().right, width) : width;
+      if (r.right > limit + 1.5 || r.left < -1.5) out.push(`${(el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 40)} (right ${Math.round(r.right)} > ${Math.round(limit)})`);
+    }
+    return [...new Set(out)].slice(0, 6);
+  });
 }

@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   shrink: { flexShrink: 1 },
   top: { alignItems: "flex-start" },
-  between: { justifyContent: "space-between", gap: space[2] },
+  between: { justifyContent: "space-between", flexWrap: "wrap", rowGap: space[1], gap: space[2] },
   inlineAction: { paddingVertical: space[3], alignSelf: "flex-start", textDecorationLine: "underline" },
   groupCompact: { width: 190 },
 });

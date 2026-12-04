@@ -51,7 +51,7 @@ export default function ReviewsAndPerformance() {
               ) : (
                 <Card>
                   {performance.earningsByMonth.map((month) => (
-                    <Row key={month.month} style={{ justifyContent: "space-between" }}>
+                    <Row key={month.month} spread>
                       <Txt>{month.month}</Txt>
                       <Txt variant="bodyStrong">
                         {money(month.net_minor)} · {month.bookings} booking{month.bookings === 1 ? "" : "s"}

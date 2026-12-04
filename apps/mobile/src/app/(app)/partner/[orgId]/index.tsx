@@ -131,7 +131,7 @@ function Stat({ label, value, onPress }: { label: string; value: string; onPress
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  between: { justifyContent: "space-between", alignItems: "flex-start", gap: space[2] },
+  between: { justifyContent: "space-between", flexWrap: "wrap", rowGap: space[1], alignItems: "flex-start", gap: space[2] },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: space[3] },
   stat: { flexBasis: "47%", flexGrow: 1 },
 });

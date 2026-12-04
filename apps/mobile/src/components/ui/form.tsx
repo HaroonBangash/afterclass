@@ -181,7 +181,8 @@ export function Segmented<V extends string>({ options, value, onChange }: { opti
             onPress={() => onChange(option.value)}
             style={[styles.segment, selected && styles.segmentSelected]}
           >
-            <Txt variant="smallStrong" color={selected ? colors.ink : colors.mutedInk} numberOfLines={1}>
+            {/* Shrink a long label slightly rather than cutting it off ("Everyone" → "Every…"). */}
+            <Txt variant="smallStrong" color={selected ? colors.ink : colors.mutedInk} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
               {option.label}
             </Txt>
           </Pressable>
@@ -244,7 +245,7 @@ const styles = StyleSheet.create({
   box: { width: 26, height: 26, borderRadius: radius.sm, borderWidth: 1.5, borderColor: colors.lineStrong, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
   boxChecked: { backgroundColor: colors.grape, borderColor: colors.grape },
   segmented: { flexDirection: "row", backgroundColor: colors.lavender, borderRadius: radius.md, padding: 4, gap: 4 },
-  segment: { flex: 1, minHeight: layout.touchTarget - 4, alignItems: "center", justifyContent: "center", borderRadius: radius.sm, paddingHorizontal: space[2] },
+  segment: { flex: 1, minHeight: layout.touchTarget - 4, alignItems: "center", justifyContent: "center", borderRadius: radius.sm, paddingHorizontal: space[1] },
   segmentSelected: { backgroundColor: colors.white },
   star: { width: layout.touchTarget, height: layout.touchTarget, alignItems: "center", justifyContent: "center" },
 });

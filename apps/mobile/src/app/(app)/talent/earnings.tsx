@@ -57,7 +57,7 @@ export default function Earnings() {
           ) : (
             items.map((item) => (
               <Card key={item.transfer_id} onPress={() => router.push(`/bookings/${item.booking_id}`)} accessibilityLabel={`Earnings for ${item.booking_title}`}>
-                <Row style={{ justifyContent: "space-between" }}>
+                <Row spread>
                   <Txt variant="bodyStrong" numberOfLines={2} style={{ flex: 1 }}>
                     {item.booking_title}
                   </Txt>

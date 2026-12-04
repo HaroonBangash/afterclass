@@ -82,7 +82,7 @@ export default function Learners() {
             ) : (
               learners.map((learner) => (
                 <Card key={learner.id}>
-                  <Row style={{ justifyContent: "space-between" }}>
+                  <Row spread>
                     <Txt variant="heading">{learner.pseudonym}</Txt>
                     <StatusPill label={learner.usable ? "Authority current" : learner.revoked_at ? "Authority withdrawn" : "Authority expired"} tone={learner.usable ? "positive" : "danger"} />
                   </Row>

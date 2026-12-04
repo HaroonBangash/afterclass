@@ -50,14 +50,14 @@ export default function Payments() {
           ) : (
             (invoices.data ?? []).map((invoice) => (
               <Card key={invoice.id} onPress={() => setOpen(invoice)} accessibilityLabel={`${KIND[invoice.kind] ?? invoice.kind} ${invoice.number}`}>
-                <Row style={{ justifyContent: "space-between" }}>
+                <Row spread>
                   <Txt variant="caption">{(KIND[invoice.kind] ?? invoice.kind).toUpperCase()}</Txt>
                   <Txt variant="caption">{invoice.number}</Txt>
                 </Row>
                 <Txt variant="bodyStrong" numberOfLines={2}>
                   {invoice.booking_title}
                 </Txt>
-                <Row style={{ justifyContent: "space-between" }}>
+                <Row spread>
                   <Txt variant="small" muted>
                     {when(invoice.issued_at)}
                   </Txt>
@@ -71,13 +71,13 @@ export default function Payments() {
         ) : (
           (payments.data ?? []).map((payment) => (
             <Card key={payment.id} onPress={() => router.push(`/bookings/${payment.booking_id}`)} accessibilityLabel={`Payment for ${payment.booking_title}`}>
-              <Row style={{ justifyContent: "space-between" }}>
+              <Row spread>
                 <Txt variant="bodyStrong" numberOfLines={2} style={{ flex: 1 }}>
                   {payment.booking_title}
                 </Txt>
                 <StatusPill label={labelise(payment.state)} tone={payment.state === "captured" ? "positive" : payment.state === "failed" ? "danger" : payment.state.includes("refund") ? "warning" : "info"} />
               </Row>
-              <Row style={{ justifyContent: "space-between" }}>
+              <Row spread>
                 <Txt variant="small" muted>
                   {when(payment.captured_at ?? payment.created_at)} · {payment.provider === "simulated" ? "Simulated provider" : payment.provider}
                 </Txt>

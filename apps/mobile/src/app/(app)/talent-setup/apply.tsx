@@ -111,7 +111,7 @@ export default function Apply() {
           return (
             <Screen refreshing={query.refreshing} onRefresh={() => void query.refresh()}>
               <Card>
-                <Row style={{ justifyContent: "space-between" }}>
+                <Row spread>
                   <Txt variant="heading">Verification status</Txt>
                   <StatusPill {...status} />
                 </Row>

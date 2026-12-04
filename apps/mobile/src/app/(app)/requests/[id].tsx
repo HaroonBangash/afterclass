@@ -75,7 +75,7 @@ export default function RequestDetail() {
               }}
             >
               <Card>
-                <Row style={{ justifyContent: "space-between" }}>
+                <Row spread>
                   <Txt variant="caption">{data.subject.toUpperCase()}</Txt>
                   <StatusPill {...status} />
                 </Row>

@@ -58,7 +58,7 @@ export default function Opportunity() {
           return (
             <Screen refreshing={query.refreshing} onRefresh={() => void query.refresh()}>
               <Card>
-                <Row style={{ justifyContent: "space-between" }}>
+                <Row spread>
                   <Txt variant="caption">{opportunity.subject.toUpperCase()}</Txt>
                   {opportunity.direct ? <StatusPill label="Direct request to you" tone="positive" /> : <StatusPill label={opportunity.buyer_type === "partner" ? "Partner organisation" : "Student"} tone="neutral" />}
                 </Row>

@@ -26,7 +26,7 @@ export default function Ticket() {
         {(ticket) => (
           <Screen refreshing={query.refreshing} onRefresh={() => void query.refresh()}>
             <Card>
-              <Row style={{ justifyContent: "space-between" }}>
+              <Row spread>
                 <Txt variant="caption">
                   {ticket.reference} · {labelise(ticket.category).toUpperCase()}
                 </Txt>

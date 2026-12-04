@@ -56,7 +56,7 @@ export default function Team() {
               const active = member.status === "active";
               return (
                 <Card key={member.account_id}>
-                  <Row style={{ justifyContent: "space-between" }}>
+                  <Row spread>
                     <Txt variant="bodyStrong" style={{ flex: 1 }}>
                       {member.display_name}
                       {isMe ? " (you)" : ""}
@@ -93,7 +93,7 @@ export default function Team() {
             ) : (
               invitations.map((invitation) => (
                 <Card key={invitation.id}>
-                  <Row style={{ justifyContent: "space-between" }}>
+                  <Row spread>
                     <Txt variant="bodyStrong" style={{ flex: 1 }}>
                       {invitation.email}
                     </Txt>

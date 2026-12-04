@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { BookingCard, RequestCard } from "@/components/cards";
 import { VerifyEmailBanner } from "@/components/shared";
-import { Banner, Button, Card, Doodle, EmptyState, ErrorState, LoadingState, Row, Screen, SectionTitle, Stack, Txt } from "@/components/ui";
+import { Avatar, Banner, Button, Card, Doodle, EmptyState, ErrorState, LoadingState, Row, Screen, SectionTitle, Stack, Txt } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAuth, useMe } from "@/lib/auth";
 import { when } from "@/lib/format";
@@ -37,12 +37,15 @@ export default function StudentHome() {
       }}
     >
       <Card accent="grape" outlined style={styles.hero}>
-        <View style={styles.heroText}>
-          <Txt variant="title" color={colors.white} accessibilityRole="header">
-            Hey {firstName}. You&apos;ve got this.
-          </Txt>
-          <Txt color={colors.white}>Whatever you are learning, you do not have to figure it all out alone.</Txt>
-        </View>
+        <Row gap={3} style={styles.heroTop}>
+          <View style={styles.heroText}>
+            <Txt variant="title" color={colors.white} accessibilityRole="header">
+              Hey {firstName}. You&apos;ve got this.
+            </Txt>
+            <Txt color={colors.white}>Whatever you are learning, you do not have to figure it all out alone.</Txt>
+          </View>
+          <Avatar name={me.session.displayName} hue={me.profile.avatar_hue} size={56} />
+        </Row>
         <Button label="Find your support" variant="lime" onPress={() => router.push("/requests/new")} sticker />
       </Card>
       <VerifyEmailBanner />
@@ -139,5 +142,6 @@ function NextUp({ bookings }: { bookings: Awaited<ReturnType<typeof api.bookings
 
 const styles = StyleSheet.create({
   hero: { gap: space[4], padding: space[5] },
+  heroTop: { alignItems: "flex-start" },
   heroText: { flex: 1, gap: space[1] },
 });

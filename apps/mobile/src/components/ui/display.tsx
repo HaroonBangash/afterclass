@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   flexGap: { flex: 1, gap: space[1] },
   flexGapSmall: { flex: 1, gap: 2 },
-  pill: { alignSelf: "flex-start", paddingHorizontal: space[2], paddingVertical: 3, borderRadius: radius.pill, borderWidth: 1 },
+  pill: { alignSelf: "flex-start", flexShrink: 1, maxWidth: "100%", paddingHorizontal: space[2], paddingVertical: 3, borderRadius: radius.pill, borderWidth: 1 },
   banner: { flexDirection: "row", gap: space[3], padding: space[3], borderRadius: radius.md, borderWidth: 1, alignItems: "flex-start" },
   bannerAction: { minHeight: 32, justifyContent: "center", alignSelf: "flex-start" },
   underline: { textDecorationLine: "underline" },

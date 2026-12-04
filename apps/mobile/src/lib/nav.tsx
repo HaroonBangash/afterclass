@@ -1,6 +1,6 @@
 /** Shared navigator styling and the header notification bell. */
 import { router } from "expo-router";
-import { Pressable, StyleSheet, View, type ColorValue } from "react-native";
+import { Pressable, StyleSheet, Text, View, type ColorValue } from "react-native";
 import { Icon, Txt, type IconName } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { colors, fonts, layout } from "@/theme";
@@ -21,7 +21,14 @@ export const tabScreenOptions = {
   headerShadowVisible: false,
   tabBarActiveTintColor: colors.grape,
   tabBarInactiveTintColor: colors.mutedInk,
-  tabBarLabelStyle: { fontFamily: fonts.semi, fontSize: 11 },
+  tabBarItemStyle: { paddingHorizontal: 0 },
+  // Five tabs share a narrow phone. The label shrinks a little to fit rather than being cut off
+  // ("Community", "Opportunities").
+  tabBarLabel: ({ color, children }: { color: ColorValue; children: string }) => (
+    <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.2} style={{ fontFamily: fonts.semi, fontSize: 11, color, textAlign: "center", width: "100%" }}>
+      {children}
+    </Text>
+  ),
   tabBarStyle: { backgroundColor: colors.white, borderTopColor: colors.line },
   sceneStyle: { backgroundColor: colors.canvas },
 } as const;

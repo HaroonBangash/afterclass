@@ -154,9 +154,14 @@ export function Stack({ children, gap = 4, style }: { children: ReactNode; gap?:
   return <View style={[{ gap: space[gap] }, style]}>{children}</View>;
 }
 
-export function Row({ children, gap = 2, style, wrap, ...rest }: { children: ReactNode; gap?: keyof typeof space; style?: StyleProp<ViewStyle>; wrap?: boolean } & Pick<ViewProps, "accessibilityRole" | "accessibilityLabel">) {
+/**
+ * A horizontal group. `spread` pushes the first and last child to opposite edges (a title with a
+ * status pill, a label with an amount) and lets the last one drop to its own line on a narrow
+ * screen instead of running off the edge.
+ */
+export function Row({ children, gap = 2, style, wrap, spread, ...rest }: { children: ReactNode; gap?: keyof typeof space; style?: StyleProp<ViewStyle>; wrap?: boolean; spread?: boolean } & Pick<ViewProps, "accessibilityRole" | "accessibilityLabel">) {
   return (
-    <View {...rest} style={[styles.row, { gap: space[gap] }, wrap && styles.wrap, style]}>
+    <View {...rest} style={[styles.row, { gap: space[gap] }, wrap && styles.wrap, spread && styles.spread, style]}>
       {children}
     </View>
   );
@@ -197,6 +202,7 @@ const styles = StyleSheet.create({
   footer: { paddingHorizontal: space[4], paddingTop: space[3], paddingBottom: space[3], borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.canvas, gap: space[2] },
   row: { flexDirection: "row", alignItems: "center" },
   wrap: { flexWrap: "wrap" },
+  spread: { justifyContent: "space-between", flexWrap: "wrap", rowGap: space[1] },
   button: {
     minHeight: layout.touchTarget + 4,
     borderRadius: radius.md,

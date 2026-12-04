@@ -47,7 +47,7 @@ export default function Security() {
             <>
               {list.map((session) => (
                 <Card key={session.id}>
-                  <Row style={{ justifyContent: "space-between" }}>
+                  <Row spread>
                     <Txt variant="bodyStrong" style={{ flex: 1 }}>
                       {session.device_label ?? (session.client === "mobile" ? "Mobile app" : "Web browser")}
                     </Txt>

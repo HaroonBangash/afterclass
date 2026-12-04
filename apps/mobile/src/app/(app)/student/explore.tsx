@@ -147,5 +147,5 @@ export default function Explore() {
 const styles = StyleSheet.create({
   list: { padding: space[4], gap: space[3], paddingBottom: space[10], flexGrow: 1 },
   header: { gap: space[3], marginBottom: space[1] },
-  between: { justifyContent: "space-between", gap: space[2] },
+  between: { justifyContent: "space-between", flexWrap: "wrap", rowGap: space[1], gap: space[2] },
 });
