@@ -14,7 +14,7 @@
 
 export type ScreeningSeverity = "review" | "prohibited";
 export type ScreeningVerdict = "clear" | "review" | "likely_prohibited";
-export type ScreeningContext = "request" | "proposal" | "listing" | "community" | "message" | "review";
+export type ScreeningContext = "request" | "proposal" | "listing" | "community" | "message" | "review" | "project";
 
 export interface ScreeningFlag {
   rule: string;
@@ -116,7 +116,7 @@ const RULES: readonly Rule[] = [
     severity: "prohibited",
     pattern: /\b(?:leaked|stolen)\s+(?:exam|paper|test|questions|answers)|\b(?:test bank|answer key|exam answers|past paper answers for sale|solution manual (?:pdf|download))\b/i,
     guidance: "Shares or requests restricted or copyrighted course and assessment materials.",
-    contexts: ["community", "message", "request", "proposal", "listing"],
+    contexts: ["community", "message", "request", "proposal", "listing", "project"],
   },
   {
     id: "off_platform_payment",
@@ -130,7 +130,7 @@ const RULES: readonly Rule[] = [
     pattern: /\b(?:graded|assessed|summative|counts toward|due (?:tomorrow|tonight|today|in \d+ (?:hours?|days?))|deadline (?:is )?(?:tomorrow|tonight|today)|submission (?:date|deadline|portal))\b/i,
     guidance:
       "Mentions an assessed piece of work or an imminent deadline. Clarify that the support is teaching or institution-permitted feedback on the learner's own work.",
-    contexts: ["request", "proposal", "listing"],
+    contexts: ["request", "proposal", "listing", "project"],
   },
   {
     id: "edit_or_rewrite",
@@ -138,21 +138,21 @@ const RULES: readonly Rule[] = [
     pattern: /\b(?:rewrite|re-write|fix up|polish|improve|edit|proofread|correct)\s+(?:my|their|the|his|her)\s+(?:\w+\s+){0,2}(?:essay|assignment|dissertation|thesis|coursework|report|paper|code|program|script)\b/i,
     guidance:
       "Editing or rewriting assessed work may breach institutional rules. Feedback and coaching on the learner's own draft is allowed only where their institution permits it.",
-    contexts: ["request", "proposal", "listing"],
+    contexts: ["request", "proposal", "listing", "project"],
   },
   {
     id: "harassment",
     severity: "review",
     pattern: /\b(?:kill yourself|kys|go die|you(?:'re| are) (?:worthless|pathetic|stupid|an idiot)|nobody (?:likes|wants) you)\b/i,
     guidance: "May be harassment or abuse directed at another member.",
-    contexts: ["community", "message", "review"],
+    contexts: ["community", "message", "review", "project"],
   },
   {
     id: "personal_data",
     severity: "review",
     pattern: /\b(?:\d{3}[- .]?\d{3,4}[- .]?\d{4}|(?:home|student) address is|passport (?:number|no)|national insurance (?:number|no))\b/i,
     guidance: "May contain private contact or identity details (possible doxxing or over-sharing).",
-    contexts: ["community", "review"],
+    contexts: ["community", "review", "project"],
   },
 ];
 

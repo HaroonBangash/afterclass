@@ -1,9 +1,11 @@
 /**
  * Private messaging between a buyer and a specialist (MSG-01…04).
  *
- * A conversation always belongs to a proposal (and later its booking), so
- * nobody can be contacted cold. Access is decided on every call:
- *   - the specialist who wrote the proposal;
+ * A conversation belongs to a proposal (and later its booking), or to a project-board post
+ * that a verified specialist answered (D-043). Nobody else can be contacted cold. Access is
+ * decided on every call:
+ *   - the specialist who wrote the proposal, or who answered the project post;
+ *   - for a project post, the member who posted it;
  *   - for a student request, the student who owns it;
  *   - for a partner request, any current owner/coordinator of that organisation —
  *     a revoked member loses access on their next request.
@@ -19,7 +21,8 @@ import { openScreeningCase } from "./moderation";
 
 interface ConversationRow {
   id: string;
-  proposal_id: string;
+  proposal_id: string | null;
+  project_post_id: string | null;
   booking_id: string | null;
   org_id: string | null;
   subject: string;
@@ -32,14 +35,20 @@ interface ConversationRow {
   booking_state: string | null;
 }
 
-const CONVERSATION_SELECT = `SELECT c.id, c.proposal_id, c.booking_id, c.org_id, c.subject, p.talent_id, r.buyer_id,
+/**
+ * Both kinds of thread resolve to the same two sides: the specialist (`talent_id`) and the buyer
+ * (`buyer_id`, or an organisation). Project threads take them from the post and its responder.
+ */
+const CONVERSATION_SELECT = `SELECT c.id, c.proposal_id, c.project_post_id, c.booking_id, c.org_id, c.subject,
+    coalesce(p.talent_id, c.started_by) AS talent_id, coalesce(r.buyer_id, pp.author_id) AS buyer_id,
     t.display_name AS talent_name, a.display_name AS buyer_name, coalesce(o.trading_name, o.legal_name) AS org_name,
-    r.state AS request_state, b.state AS booking_state
+    coalesce(r.state, 'open') AS request_state, b.state AS booking_state
   FROM conversations c
-  JOIN proposals p ON p.id = c.proposal_id
-  JOIN requests r ON r.id = p.request_id
-  JOIN talent_profiles t ON t.account_id = p.talent_id
-  JOIN accounts a ON a.id = r.buyer_id
+  LEFT JOIN proposals p ON p.id = c.proposal_id
+  LEFT JOIN requests r ON r.id = p.request_id
+  LEFT JOIN project_posts pp ON pp.id = c.project_post_id
+  JOIN talent_profiles t ON t.account_id = coalesce(p.talent_id, c.started_by)
+  JOIN accounts a ON a.id = coalesce(r.buyer_id, pp.author_id)
   LEFT JOIN organisations o ON o.id = c.org_id
   LEFT JOIN bookings b ON b.id = c.booking_id`;
 
@@ -117,20 +126,21 @@ async function listConversationsUnscoped(actor: Actor, scope: { orgId?: string }
     scopeId = scope.orgId;
   } else {
     // Personal inbox: threads where I am the specialist, or the student buyer.
-    where = "(p.talent_id = $2 OR (c.org_id IS NULL AND r.buyer_id = $2))";
+    where = "(coalesce(p.talent_id, c.started_by) = $2 OR (c.org_id IS NULL AND coalesce(r.buyer_id, pp.author_id) = $2))";
     scopeId = actor.accountId;
   }
   return q<ConversationSummary>(
     `SELECT c.id, c.subject, c.booking_id, c.last_message_at,
-            CASE WHEN p.talent_id = $1 THEN coalesce(o.trading_name, o.legal_name, split_part(a.display_name, ' ', 1)) ELSE t.display_name END AS counterpart,
+            CASE WHEN coalesce(p.talent_id, c.started_by) = $1 THEN coalesce(o.trading_name, o.legal_name, split_part(a.display_name, ' ', 1)) ELSE t.display_name END AS counterpart,
             (SELECT left(m.body, 120) FROM messages m WHERE m.conversation_id = c.id AND m.removed_at IS NULL ORDER BY m.created_at DESC LIMIT 1) AS last_message_preview,
             (SELECT count(*)::int FROM messages m WHERE m.conversation_id = c.id AND m.sender_id <> $1 AND m.removed_at IS NULL
                 AND m.created_at > coalesce((SELECT cm.last_read_at FROM conversation_members cm WHERE cm.conversation_id = c.id AND cm.account_id = $1), 'epoch')) AS unread
        FROM conversations c
-       JOIN proposals p ON p.id = c.proposal_id
-       JOIN requests r ON r.id = p.request_id
-       JOIN talent_profiles t ON t.account_id = p.talent_id
-       JOIN accounts a ON a.id = r.buyer_id
+       LEFT JOIN proposals p ON p.id = c.proposal_id
+       LEFT JOIN requests r ON r.id = p.request_id
+       LEFT JOIN project_posts pp ON pp.id = c.project_post_id
+       JOIN talent_profiles t ON t.account_id = coalesce(p.talent_id, c.started_by)
+       JOIN accounts a ON a.id = coalesce(r.buyer_id, pp.author_id)
        LEFT JOIN organisations o ON o.id = c.org_id
       WHERE ${where}
       ORDER BY c.last_message_at DESC NULLS LAST, c.created_at DESC LIMIT $3 OFFSET $4`,
@@ -154,7 +164,8 @@ export interface ConversationView {
   side: Side;
   counterpart: string;
   booking_id: string | null;
-  proposal_id: string;
+  proposal_id: string | null;
+  project_post_id: string | null;
   org_id: string | null;
   can_send: boolean;
   messages: MessageView[];
@@ -189,6 +200,7 @@ export async function getConversation(actor: Actor, conversationId: string, opti
     counterpart: side === "talent" ? (conversation.org_name ?? conversation.buyer_name.split(" ")[0] ?? "Buyer") : conversation.talent_name,
     booking_id: conversation.booking_id,
     proposal_id: conversation.proposal_id,
+    project_post_id: conversation.project_post_id,
     org_id: side === "buyer" ? conversation.org_id : null,
     can_send: actor.status === "active" && !closed,
     messages: messages.map((m) => ({ ...m, mine: m.sender_id === actor.accountId, attachments: m.attachments ?? [] })),
@@ -281,9 +293,10 @@ export async function unreadMessageCount(actor: Actor): Promise<number> {
   const row = await one<{ n: number }>(
     `SELECT count(*)::int AS n
        FROM messages m JOIN conversations c ON c.id = m.conversation_id
-       JOIN proposals p ON p.id = c.proposal_id JOIN requests r ON r.id = p.request_id
+       LEFT JOIN proposals p ON p.id = c.proposal_id LEFT JOIN requests r ON r.id = p.request_id
+       LEFT JOIN project_posts pp ON pp.id = c.project_post_id
       WHERE m.sender_id <> $1 AND m.removed_at IS NULL
-        AND (p.talent_id = $1 OR (c.org_id IS NULL AND r.buyer_id = $1)
+        AND (coalesce(p.talent_id, c.started_by) = $1 OR (c.org_id IS NULL AND coalesce(r.buyer_id, pp.author_id) = $1)
              OR c.org_id IN (SELECT org_id FROM memberships WHERE account_id = $1 AND status = 'active' AND role IN ('owner', 'coordinator')))
         AND m.created_at > coalesce((SELECT cm.last_read_at FROM conversation_members cm WHERE cm.conversation_id = c.id AND cm.account_id = $1), 'epoch')`,
     [actor.accountId],

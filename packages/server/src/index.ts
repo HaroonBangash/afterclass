@@ -22,6 +22,7 @@ export * as messaging from "./modules/messaging";
 export * as moderation from "./modules/moderation";
 export * as organisations from "./modules/organisations";
 export * as payments from "./modules/payments";
+export * as projects from "./modules/projects";
 export * as requests from "./modules/requests";
 export * as support from "./modules/support";
 export * as talent from "./modules/talent";

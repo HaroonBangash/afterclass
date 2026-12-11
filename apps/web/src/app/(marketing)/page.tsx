@@ -88,7 +88,7 @@ export default function HomePage() {
       {/* ── Subjects strip: a moving list of what people learn here (from the real catalogue) ── */}
       <section aria-label="Subjects you can learn" className="border-b border-line py-5">
         <div className="marquee" tabIndex={0} aria-label="Subjects on AfterClass. Hover or focus to pause.">
-          <ul className="marquee-track px-5">
+          <ul className="marquee-track px-5" style={{ animationDuration: "110s" }}>
             {[0, 1].flatMap((copy) =>
               SUBJECT_CATEGORIES.flatMap((category): ReadonlyArray<{ slug: string; name: string }> => category.subjects).map((subject) => (
                 <li

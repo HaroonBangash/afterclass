@@ -396,8 +396,17 @@ export const eventSchema = z.object({
   meetingUrl: scheduleSessionSchema.shape.meetingUrl,
 });
 
+/** Project board (D-043): one plain-language box, an optional area and an optional budget note. */
+export const PROJECT_CATEGORIES = ["data-ai", "software", "security", "research", "business", "creative", "other"] as const;
+export const projectPostSchema = z.object({
+  body: text(15, 2000),
+  category: z.enum(PROJECT_CATEGORIES).optional().or(z.literal("").transform(() => undefined)),
+  budget: optionalText(80),
+});
+export type ProjectPostInput = Parsed<typeof projectPostSchema>;
+
 export const reportSchema = z.object({
-  objectType: z.enum(["post", "comment", "message", "review", "profile", "listing"]),
+  objectType: z.enum(["post", "comment", "message", "review", "profile", "listing", "project_post"]),
   objectId: idSchema,
   reason: z.enum(REPORT_REASON_VALUES),
   detail: optionalText(1000),

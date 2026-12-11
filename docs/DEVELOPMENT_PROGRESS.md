@@ -2,6 +2,13 @@
 
 Newest first. Keep entries short; link to the matrix and testing report for detail.
 
+## 12 December 2026 — Project board (D-043)
+
+- New project board at `/app/projects`: post a need in one box, browse and search open posts by area, verified specialists message the poster, the poster sees every response and can close the post. In the student and talent navigation.
+- Database: `project_posts`; conversations can belong to a project post (`20261212000100_project_board.sql`). Messaging, inboxes, unread counts and message reports generalised to both kinds of thread; held and reported posts use the existing moderation queue.
+- Solutions page: tutoring copy removed; new headline; animated, pausable demo of sign up → post → experts reach out → chat; "Post your project, free" leads to the board; skills strips slowed to about 27 px/s (was about 160 px/s).
+- Verified: 225 backend tests (8 new), 47 browser tests, axe 0 violations including the board, and a browser walkthrough of post → message → reply → held post.
+
 ## 12 December 2026 — AfterClass Solutions and 3D motion (D-042)
 
 - New `/solutions` page pitching end-to-end projects across seven practices, with a live particle-network hero, a rotating 3D orbit of practices, two opposing skills strips, an interactive service explorer with 3D card dealing, six animated example projects (clearly labelled illustrative), and a project process band.

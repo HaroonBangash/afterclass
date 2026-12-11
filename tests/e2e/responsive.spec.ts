@@ -16,6 +16,7 @@ const STUDENT_PAGES = [
   "/app/student/messages",
   "/app/student/payments",
   "/app/community",
+  "/app/projects",
   "/app/community/groups",
   "/app/community/events",
   "/app/notifications",

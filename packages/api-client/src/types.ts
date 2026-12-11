@@ -651,10 +651,37 @@ export interface ConversationView {
   side: "talent" | "buyer";
   counterpart: string;
   booking_id: string | null;
-  proposal_id: string;
+  /** Set for a thread about a proposal; null for a project-board thread. */
+  proposal_id: string | null;
+  /** Set for a thread a specialist opened from a project-board post (D-043). */
+  project_post_id: string | null;
   org_id: string | null;
   can_send: boolean;
   messages: MessageView[];
+}
+
+/** Project board (D-043). */
+export interface ProjectPostView {
+  id: string;
+  body: string;
+  category: string | null;
+  budget: string | null;
+  status: string;
+  response_count: number;
+  created_at: string;
+  author_id: string;
+  author_name: string;
+  author_hue: number;
+  mine: boolean;
+  my_conversation_id: string | null;
+}
+
+export interface ProjectResponse {
+  conversation_id: string;
+  specialist_id: string;
+  specialist_name: string;
+  headline: string | null;
+  last_message_at: string | null;
 }
 
 export interface StoredFile {

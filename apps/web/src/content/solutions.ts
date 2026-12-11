@@ -200,8 +200,8 @@ export const EXAMPLE_PROJECTS: Array<{
 ];
 
 export const SOLUTION_STEPS = [
-  { title: "Tell us the outcome", body: "Describe what you need in plain words. No jargon required." },
-  { title: "We match the right people", body: "A verified specialist, or a small team for bigger builds, with a clear scope and quote." },
+  { title: "Post your problem", body: "One sentence on the project board, in your own words. Free." },
+  { title: "Experts reach out", body: "Verified specialists message you with questions, portfolios and quotes. You choose." },
   { title: "Build in the open", body: "Regular check-ins and working previews, so there are no surprises at the end." },
   { title: "Deliver and hand over", body: "Finished work, documentation and a walkthrough so you own it fully." },
   { title: "Support and grow", body: "Fixes, improvements and training for your team when you need them." },

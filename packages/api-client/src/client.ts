@@ -279,6 +279,14 @@ export function createApiClient(options: ApiClientOptions) {
         post<{ id: string; created_at: string }>(`/conversations/${id}/messages`, { attachmentIds: [], ...input }),
     },
 
+    projects: {
+      board: (query?: { category?: string; search?: string; mine?: boolean } & T.PageQuery) => get<T.ProjectPostView[]>("/projects", { ...query }),
+      get: (id: string) => get<{ post: T.ProjectPostView; responses: T.ProjectResponse[] }>(`/projects/${id}`),
+      create: (input: { body: string; category?: string; budget?: string }) => post<{ id: string; status: "open" | "pending" }>("/projects", input),
+      message: (id: string) => post<{ conversationId: string }>(`/projects/${id}/message`, {}),
+      setOpen: (id: string, open: boolean) => post<{ ok: true }>(`/projects/${id}/${open ? "reopen" : "close"}`, {}),
+    },
+
     files: {
       upload: (source: T.UploadSource, purpose: "verification_evidence" | "message_attachment" | "request_attachment", orgId?: string) => {
         const form = new FormData();

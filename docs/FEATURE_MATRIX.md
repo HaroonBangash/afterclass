@@ -81,7 +81,9 @@ Status vocabulary:
 | Feature | Status |
 |---|---|
 | `/solutions` sales page: seven practices, service explorer, example projects (labelled illustrative), process, calls to action | Implemented; covered by layout and accessibility tests |
-| Project enquiries | Implemented through the contact form ("Start a project") |
+| Project board: post a need in one box, browse and filter open posts, specialists message posters, poster sees who responded, close and reopen | Tested (8 service tests: posting, screening and moderator removal, specialist-only contact, one thread per specialist, privacy of threads, closing, blocking, reporting) and walked through in a browser; web only (D-043) |
+| Project enquiries to the AfterClass team | Implemented through the contact form ("Start a project" / "Talk to our team") |
+| Animated walkthrough of the board on `/solutions` | Implemented; clearly labelled demo with fictional names |
 | Project marketplace: quotes, milestones, contracts, project payments, team assembly | Not built — needs a product decision and, for payments, the payment provider (D-009) |
 | Real case studies / portfolio | Deferred until there is consented client work |
 

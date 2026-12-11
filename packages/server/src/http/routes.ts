@@ -35,6 +35,7 @@ import {
   portfolioItemSchema,
   postSchema,
   profileUpdateSchema,
+  projectPostSchema,
   proposalSchema,
   reactionSchema,
   reasonSchema,
@@ -68,6 +69,7 @@ import * as messaging from "../modules/messaging";
 import * as moderation from "../modules/moderation";
 import * as organisations from "../modules/organisations";
 import * as payments from "../modules/payments";
+import * as projects from "../modules/projects";
 import * as requests from "../modules/requests";
 import * as support from "../modules/support";
 import * as talent from "../modules/talent";
@@ -499,6 +501,24 @@ export function registerRoutes(): void {
   });
 
   /* ───────────── Community ───────────── */
+  /* ── Project board (D-043) ── */
+  route.get("/projects", async (ctx) =>
+    projects.listProjectBoard(
+      ctx.user,
+      {
+        category: optionalString(ctx, "category"),
+        search: optionalString(ctx, "search"),
+        mine: ["1", "true"].includes(ctx.query.get("mine") ?? ""),
+      },
+      ctx.page(),
+    ),
+  );
+  route.post("/projects", async (ctx) => projects.createProjectPost(ctx.user, await ctx.body(projectPostSchema)));
+  route.get("/projects/:id", async (ctx) => projects.getProjectPost(ctx.user, ctx.params.id!));
+  route.post("/projects/:id/message", async (ctx) => projects.messageProjectPoster(ctx.user, ctx.params.id!));
+  route.post("/projects/:id/close", async (ctx) => projects.setProjectPostOpen(ctx.user, ctx.params.id!, false).then(() => ({ ok: true })));
+  route.post("/projects/:id/reopen", async (ctx) => projects.setProjectPostOpen(ctx.user, ctx.params.id!, true).then(() => ({ ok: true })));
+
   route.get("/community/feed", async (ctx) =>
     community.listFeed(
       ctx.user,

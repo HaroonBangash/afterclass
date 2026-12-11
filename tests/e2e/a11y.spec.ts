@@ -53,6 +53,7 @@ const STUDENT_PAGES = [
   "/app/student/saved",
   "/app/student/payments",
   "/app/community",
+  "/app/projects",
   "/app/community/groups",
   "/app/community/g/student-lounge",
   "/app/community/new",

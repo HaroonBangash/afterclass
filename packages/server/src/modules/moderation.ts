@@ -20,7 +20,7 @@ import { exec, isUniqueViolation, maybeOne, one, q, tx } from "../db";
 import { notify } from "../notify";
 import { audit, clampPage, emit, rateLimit, recordTransition, type Page } from "../platform";
 
-export type ModeratedObject = "post" | "comment" | "message" | "review" | "profile" | "listing";
+export type ModeratedObject = "post" | "comment" | "message" | "review" | "profile" | "listing" | "project_post";
 
 interface Target {
   subjectAccountId: string;
@@ -43,9 +43,10 @@ async function resolveTarget(actor: Actor, objectType: ModeratedObject, objectId
     case "message": {
       // Only someone who can read the conversation can report a message in it.
       const row = await maybeOne<{ sender_id: string; org_id: string | null; talent_id: string; buyer_id: string }>(
-        `SELECT m.sender_id, c.org_id, p.talent_id, r.buyer_id
+        `SELECT m.sender_id, c.org_id, coalesce(p.talent_id, c.started_by) AS talent_id, coalesce(r.buyer_id, pp.author_id) AS buyer_id
            FROM messages m JOIN conversations c ON c.id = m.conversation_id
-           JOIN proposals p ON p.id = c.proposal_id JOIN requests r ON r.id = p.request_id
+           LEFT JOIN proposals p ON p.id = c.proposal_id LEFT JOIN requests r ON r.id = p.request_id
+           LEFT JOIN project_posts pp ON pp.id = c.project_post_id
           WHERE m.id = $1 AND m.removed_at IS NULL`,
         [objectId],
       );
@@ -65,6 +66,11 @@ async function resolveTarget(actor: Actor, objectType: ModeratedObject, objectId
       const row = await maybeOne<{ talent_id: string }>("SELECT talent_id FROM service_listings WHERE id = $1 AND state = 'published'", [objectId]);
       if (!row) throw notFound();
       return { subjectAccountId: row.talent_id, exists: true };
+    }
+    case "project_post": {
+      const row = await maybeOne<{ author_id: string }>("SELECT author_id FROM project_posts WHERE id = $1 AND status IN ('open', 'closed')", [objectId]);
+      if (!row) throw notFound();
+      return { subjectAccountId: row.author_id, exists: true };
     }
     case "profile": {
       const row = await maybeOne<{ id: string }>("SELECT id FROM accounts WHERE id = $1 AND status = 'active' AND kind = 'member'", [objectId]);
@@ -181,7 +187,7 @@ const CASE_SELECT = `SELECT m.id, m.object_type, m.object_id, m.source, m.status
   FROM moderation_cases m LEFT JOIN accounts a ON a.id = m.subject_account_id`;
 
 function permissionFor(objectType: ModeratedObject): "community.moderate" | "reports.handle" | "listings.moderate" {
-  if (objectType === "post" || objectType === "comment") return "community.moderate";
+  if (objectType === "post" || objectType === "comment" || objectType === "project_post") return "community.moderate";
   if (objectType === "listing") return "listings.moderate";
   return "reports.handle";
 }
@@ -234,6 +240,10 @@ async function loadEvidence(objectType: ModeratedObject, objectId: string): Prom
       );
       return { title: row?.title ?? null, body: row?.description ?? null, status: row?.state ?? null, screening: row?.screening ?? null, context: "Service listing" };
     }
+    case "project_post": {
+      const row = await maybeOne<{ body: string; status: string; screening: ScreeningResult | null }>("SELECT body, status, screening FROM project_posts WHERE id = $1", [objectId]);
+      return { title: "Project board post", body: row?.body ?? null, status: row?.status ?? null, screening: row?.screening ?? null, context: "Project board" };
+    }
     case "profile": {
       const row = await maybeOne<{ display_name: string; bio: string; status: string }>("SELECT display_name, bio, status FROM accounts WHERE id = $1", [objectId]);
       return { title: row?.display_name ?? null, body: row?.bio ?? null, status: row?.status ?? null, screening: null, context: "Member profile" };
@@ -277,6 +287,11 @@ async function setContentStatus(objectType: ModeratedObject, objectId: string, a
     const table = objectType === "post" ? "posts" : "comments";
     const status = action === "restore" ? "visible" : action === "hide" ? "hidden" : "removed";
     await exec(`UPDATE ${table} SET status = $2 WHERE id = $1`, [objectId, status]);
+  } else if (objectType === "project_post") {
+    // Restoring a held post publishes it to the board.
+    const status = action === "restore" ? "open" : action === "hide" ? "hidden" : "removed";
+    // A post its author had closed stays closed when a report about it is dismissed.
+    await exec("UPDATE project_posts SET status = CASE WHEN $2 = 'open' AND status = 'closed' THEN 'closed' ELSE $2 END WHERE id = $1", [objectId, status]);
   } else if (objectType === "message") {
     await exec("UPDATE messages SET removed_at = CASE WHEN $2 THEN NULL ELSE now() END WHERE id = $1", [objectId, action === "restore"]);
   } else if (objectType === "review") {
