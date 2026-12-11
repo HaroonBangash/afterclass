@@ -8,16 +8,16 @@ const css = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),
 const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 
 describe("design tokens", () => {
-  it("uses the approved brand palette exactly", () => {
+  it("uses the approved Aurora palette exactly (owner decision D-040)", () => {
     expect(palette).toEqual({
-      grape: "#6845DB",
-      lime: "#D9F76C",
-      peach: "#FF897D",
-      blue: "#BDE7FA",
-      canvas: "#FFFDF7",
-      ink: "#25213D",
-      lavender: "#E7DDFB",
-      mutedInk: "#625D74",
+      grape: "#2EE694",
+      lime: "#0B4A38",
+      peach: "#3B2C7A",
+      blue: "#0E3F5E",
+      canvas: "#060D17",
+      ink: "#EAFFF6",
+      lavender: "#15293A",
+      mutedInk: "#9FB9B2",
     });
   });
 
@@ -45,6 +45,13 @@ describe("design tokens", () => {
       ["ink on lavender", colors.ink, colors.lavender],
       ["white on ink", colors.white, colors.ink],
       ["lime on ink", colors.lime, colors.ink],
+      ["grape on white (links on cards)", colors.grape, colors.white],
+      ["grape on lavender", colors.grape, colors.lavender],
+      ["muted ink on grape-wash", colors.mutedInk, colors.grapeWash],
+      ["ink on soft tints", colors.ink, colors.limeSoft],
+      ["ink on peach-soft", colors.ink, colors.peachSoft],
+      ["ink on blue-soft", colors.ink, colors.blueSoft],
+      ["lime on grape (wordmark on primary)", colors.lime, colors.grape],
     ];
     for (const tone of Object.values(statusTones)) pairs.push(["status label", tone.text, tone.background]);
     for (const [label, foreground, background] of pairs) {

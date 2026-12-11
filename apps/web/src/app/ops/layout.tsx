@@ -90,7 +90,7 @@ async function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
       {/* Large screens: fixed ink sidebar */}
-      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-ink text-white lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-band text-white lg:flex">
         <div className="px-5 pb-4 pt-5">
           <Logo href="/ops" tone="white" />
           <p className="mt-1 font-display text-xs font-bold uppercase tracking-[0.14em] text-lime">Operations</p>
@@ -115,7 +115,7 @@ async function Shell({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-col">
         {/* Small screens: top bar with a native disclosure menu */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-ink px-4 py-2.5 text-white lg:hidden">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-band px-4 py-2.5 text-white lg:hidden">
           <span className="flex items-baseline gap-2">
             <Logo href="/ops" tone="white" />
             <span className="font-display text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-lime">Ops</span>

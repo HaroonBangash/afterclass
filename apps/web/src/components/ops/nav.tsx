@@ -22,7 +22,7 @@ export function OpsNav({ groups, onDark = true }: { groups: OpsNavGroup[]; onDar
       {groups.map((group) => (
         <div key={group.title ?? "top"}>
           {group.title ? (
-            <p className={cx("mb-1.5 px-3 font-display text-[0.6875rem] font-bold uppercase tracking-[0.12em]", onDark ? "text-white/55" : "text-muted-ink")}>
+            <p className={cx("mb-1.5 px-3 font-display text-[0.6875rem] font-bold uppercase tracking-[0.12em]", onDark ? "text-white/85" : "text-muted-ink")}>
               {group.title}
             </p>
           ) : null}

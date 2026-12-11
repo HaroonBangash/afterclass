@@ -45,7 +45,7 @@ export default async function ListingQueuePage() {
                 {flags.length > 0 ? (
                   <ul className="mt-4 space-y-2">
                     {flags.map((flag) => (
-                      <li key={flag.rule} className="rounded-md border border-[#F2D08A] bg-warning-soft px-4 py-2.5 text-[0.9375rem]">
+                      <li key={flag.rule} className="rounded-md border border-[#6B5417] bg-warning-soft px-4 py-2.5 text-[0.9375rem]">
                         <StatusPill tone="warning">Review</StatusPill> <span className="font-semibold">Matched:</span> <q>{flag.excerpt}</q>
                         <span className="block text-muted-ink">{flag.guidance}</span>
                       </li>

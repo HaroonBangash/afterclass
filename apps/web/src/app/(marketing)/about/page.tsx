@@ -93,7 +93,7 @@ export default function AboutPage() {
           </dl>
         </div>
         <div className="space-y-5">
-          <div className="rounded-xl border-[1.5px] border-ink bg-ink p-6 text-white sm:p-8">
+          <div className="rounded-xl border-[1.5px] border-ink bg-band p-6 text-white sm:p-8">
             <Smile className="h-12 w-12" />
             <h2 className="mt-4 text-2xl font-bold">Things you will not find on this site</h2>
             <ul className="mt-4 space-y-2.5 text-white/90">

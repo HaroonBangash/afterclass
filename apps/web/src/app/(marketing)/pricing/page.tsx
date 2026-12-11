@@ -123,7 +123,7 @@ export default function PricingPage() {
             />
           </div>
         </div>
-        <div className="rounded-xl border-[1.5px] border-ink bg-ink p-6 text-white sm:p-8">
+        <div className="rounded-xl border-[1.5px] border-ink bg-band p-6 text-white sm:p-8">
           <h2 className="text-2xl font-bold">How your money is handled</h2>
           <ul className="mt-5 space-y-4 text-white/90">
             <li>

@@ -35,11 +35,11 @@ export default function TalentPage() {
             </div>
           </div>
           <div aria-hidden className="relative mx-auto hidden h-56 w-64 lg:block">
-            <Rosette className="absolute left-4 top-0 h-44 w-44 -rotate-6" fill="#fff" />
+            <Rosette className="absolute left-4 top-0 h-44 w-44 -rotate-6" fill="#0D1B29" />
             <Sticker color="lime" tilt={7} className="absolute bottom-2 right-0">
               Keep {keepPercent}
             </Sticker>
-            <Spark className="float-slow absolute right-2 top-2 h-11 w-11" fill="#FF897D" />
+            <Spark className="float-slow absolute right-2 top-2 h-11 w-11" fill="#3B2C7A" />
           </div>
         </div>
       </header>
@@ -84,7 +84,7 @@ export default function TalentPage() {
         </div>
       </Wrap>
 
-      <section aria-labelledby="verification" className="scroll-mt-24 bg-ink text-white" id="verification">
+      <section aria-labelledby="verification" className="scroll-mt-24 bg-band text-white" id="verification">
         <Wrap className="grid gap-10 py-14 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
           <div>
             <p className="eyebrow text-lime">Verification</p>

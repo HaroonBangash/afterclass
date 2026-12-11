@@ -84,10 +84,19 @@ undefined (reading 'config')".
   `<Suspense>` or a `loading.tsx`; `params`/`searchParams` are Promises; `proxy.ts`
   replaces middleware; run `npx next typegen` before `tsc` for `PageProps<"/route">`.
   Every route segment with a page under `/app` and `/ops` has a `loading.tsx`.
-- **Design system.** Use tokens from `packages/design-tokens` and the classes in
-  `apps/web/src/app/globals.css`. Flat colour, ink outlines, 12px corners, one offset
-  "sticker" shadow. No gradients, glass, heavy shadows; pills only for status.
-  Space Grotesk for headlines, Plus Jakarta Sans for body. Target WCAG 2.2 AA.
+- **Design system: the Aurora theme** (owner decision D-040, 12 December 2026). A dark theme
+  drawn from a northern-lights photograph: night-sky backgrounds, aurora green for actions,
+  emerald, ocean-blue and violet tinted surfaces, pale mint text. Use tokens from
+  `packages/design-tokens` and the classes in `apps/web/src/app/globals.css`; never hard-code
+  a colour. Token names are historical slots — read them by role: `grape` = primary action
+  (aurora green, carries `white` text), `white` = raised surface and text-on-primary (deep
+  navy), `canvas` = page background, `ink` = text and outlines, `lime`/`peach`/`blue`/
+  `lavender` = tinted surfaces that carry `ink` text, `band` = the aurora-teal feature band.
+  Surfaces stay flat, ink outlines, 12px corners, one offset "sticker" shadow. The only
+  gradient is the soft aurora glow behind the top of each web page. No glass, no heavy
+  shadows; pills only for status. Space Grotesk for headlines, Plus Jakarta Sans for body.
+  Every text/background pair must pass WCAG 2.2 AA: the token test and the axe scan check it.
+  Receipts and invoices print dark-on-white.
 
 ## Working conventions
 

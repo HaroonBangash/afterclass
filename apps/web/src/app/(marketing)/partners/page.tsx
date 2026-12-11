@@ -143,7 +143,7 @@ export default function PartnersPage() {
         </dl>
       </Wrap>
 
-      <section className="bg-ink text-white">
+      <section className="bg-band text-white">
         <Wrap className="grid gap-10 py-14 sm:py-16 lg:grid-cols-2">
           <div>
             <p className="eyebrow text-lime">Separation and privacy</p>

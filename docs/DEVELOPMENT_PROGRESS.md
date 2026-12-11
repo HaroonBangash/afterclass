@@ -2,6 +2,12 @@
 
 Newest first. Keep entries short; link to the matrix and testing report for detail.
 
+## 4-12 December 2026 — device testing begins; Aurora theme
+
+- Mobile app opened on a real Android phone through Expo Go against staging. First findings fixed: status pills running off cards (all title-and-pill rows now wrap), cut-off tab and segment labels, avatar added to the home greeting.
+- **Aurora theme (D-040):** the owner replaced the brand palette with a dark northern-lights theme. Changed at token level for web and mobile; hard-coded colours, overlays, native control colour scheme, print styles, site icon and social image updated. Verified: 217 backend tests, browser journeys and responsive checks, axe scan with 0 violations across public, student, talent, partner and ops pages, production build, and all 61 mobile screens in the runtime simulation.
+- The 24-step device checklist is still in progress (steps 1-2 done).
+
 ## 2-3 December 2026 — Phase 11: audit, hardening and release readiness
 
 - Security review: 20 findings, 13 fixed, 1 mitigated, 6 open (none P0). Upload quarantine and malware scanning, organisation-scoped database reads, trusted-proxy address handling, least-privilege grants, new throttles. 29 new regression tests.

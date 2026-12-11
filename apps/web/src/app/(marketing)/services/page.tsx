@@ -33,7 +33,7 @@ export default function ServicesPage(props: PageProps<"/services">) {
         </Suspense>
       </Wrap>
       <Wrap as="section">
-        <div className="grid gap-6 rounded-xl bg-ink p-6 text-white sm:p-8 md:grid-cols-3">
+        <div className="grid gap-6 rounded-xl bg-band p-6 text-white sm:p-8 md:grid-cols-3">
           {[
             ["Reviewed before it goes live", "A moderator reads every listing and every later edit. Listings that promise grades or offer finished work are not published."],
             ["Still a request, never a blind purchase", "Choosing a service starts a learning request to that expert. Our team checks it, the expert confirms the plan, and only then do you pay."],

@@ -42,7 +42,7 @@ export default function StudentsPage() {
           <div className="absolute bottom-0 right-0 rotate-3 rounded-xl border-[1.5px] border-ink bg-blue p-5 shadow-sticker">
             <Chat className="h-20 w-auto" />
           </div>
-          <Spark className="float-slow absolute right-10 top-0 h-12 w-12" fill="#FF897D" />
+          <Spark className="float-slow absolute right-10 top-0 h-12 w-12" fill="#3B2C7A" />
           <Smile className="absolute bottom-4 left-10 h-12 w-12 -rotate-12" />
         </div>
       </header>
@@ -101,7 +101,7 @@ export default function StudentsPage() {
             ))}
           </ol>
         </div>
-        <div className="rounded-xl border-[1.5px] border-ink bg-ink p-6 text-white sm:p-8">
+        <div className="rounded-xl border-[1.5px] border-ink bg-band p-6 text-white sm:p-8">
           <h2 className="text-2xl font-bold">
             What we will not do, <span className="text-lime">and why that is good for you</span>
           </h2>

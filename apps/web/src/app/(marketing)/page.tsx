@@ -74,7 +74,7 @@ export default function HomePage() {
             <Together className="h-14 w-auto" />
             <p className="mt-2 font-display font-bold leading-tight">Find your people.</p>
           </div>
-          <Spark className="float-slow absolute right-[38%] top-[36%] h-12 w-12" fill="#FF897D" />
+          <Spark className="float-slow absolute right-[38%] top-[36%] h-12 w-12" fill="#3B2C7A" />
           <Smile className="absolute -left-3 bottom-24 h-12 w-12 -rotate-12" />
         </div>
       </section>
@@ -125,7 +125,7 @@ export default function HomePage() {
 
             <Link href="/talent" className="group rounded-xl border-[1.5px] border-ink bg-lavender p-6 no-underline transition-transform hover:-translate-y-0.5 lg:col-span-5">
               <div className="flex items-start gap-4">
-                <Rosette className="h-12 w-12 shrink-0" fill="#fff" />
+                <Rosette className="h-12 w-12 shrink-0" fill="#0D1B29" />
                 <div>
                   <p className="eyebrow">AfterClass Talent</p>
                   <h3 className="mt-2 text-2xl font-bold leading-tight">Teach what you know and keep 80% of what you charge</h3>
@@ -209,7 +209,7 @@ export default function HomePage() {
       </section>
 
       {/* ── Integrity ───────────────────────────────────────────────────── */}
-      <section aria-labelledby="integrity" className="bg-ink text-white">
+      <section aria-labelledby="integrity" className="bg-band text-white">
         <div className="mx-auto grid max-w-content gap-10 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div>
             <Idea className="h-20 w-auto" />
@@ -274,7 +274,7 @@ export default function HomePage() {
               action: { label: "Create a free account", href: "/register" },
             },
             {
-              icon: <Rosette className="h-16 w-auto" fill="#E7DDFB" />,
+              icon: <Rosette className="h-16 w-auto" fill="#15293A" />,
               who: "Talent",
               line: "Share what you know. Be paid fairly for it.",
               detail: "Apply with your qualifications, get verified by a person, then propose on requests that match your skills. Free to join, no bidding fees.",

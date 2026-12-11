@@ -28,7 +28,7 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: "rgba(37, 33, 61, 0.55)", justifyContent: "flex-end" },
+  backdrop: { flex: 1, backgroundColor: "rgba(1, 4, 9, 0.72)", justifyContent: "flex-end" },
   dismiss: { flex: 1 },
   sheet: { backgroundColor: colors.canvas, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, maxHeight: "88%" },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: space[5], paddingTop: space[4] },

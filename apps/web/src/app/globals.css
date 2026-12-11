@@ -20,8 +20,19 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  html {
+    /* Native controls, scrollbars and autofill follow the dark theme. */
+    color-scheme: dark;
+  }
   body {
-    background: var(--color-canvas);
+    /* Aurora backdrop: soft green, teal and violet light at the top of every page, over the night
+       sky. This is the one place gradients are used (owner decision D-040); surfaces stay flat. */
+    background:
+      radial-gradient(1100px 560px at 12% -8%, rgb(46 230 148 / 0.17), transparent 62%),
+      radial-gradient(900px 520px at 88% -6%, rgb(98 78 200 / 0.22), transparent 60%),
+      radial-gradient(1000px 640px at 52% -12%, rgb(47 221 181 / 0.10), transparent 70%),
+      var(--color-canvas);
+    background-repeat: no-repeat;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 16px;
@@ -55,7 +66,7 @@
     border-radius: 6px;
   }
   /* On dark or grape surfaces the grape ring has under 3:1 contrast, so switch to lime there. */
-  :is(.bg-ink, .bg-grape, .bg-grape-deep, .card-ink) :focus-visible {
+  :is(.bg-band, .bg-grape, .bg-grape-deep, .card-ink) :focus-visible {
     outline-color: var(--color-lime);
   }
 
@@ -124,7 +135,7 @@
     box-shadow: var(--shadow-sticker);
   }
   .btn-lime:hover:not(:disabled) {
-    background: #cdee55;
+    background: #0E5A45;
   }
   .btn-lime:active:not(:disabled) {
     transform: translate(3px, 3px);
@@ -194,7 +205,7 @@
     line-height: 1.4;
   }
   .input::placeholder {
-    color: #8a849c;
+    color: #7C99A0;
   }
   .input:hover {
     border-color: var(--color-ink);
@@ -209,7 +220,7 @@
   }
   select.input {
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%2325213D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23EAFFF6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.875rem center;
     padding-right: 2.5rem;
@@ -299,14 +310,14 @@
 
   /* Hand-drawn underline used under one word per headline, never more. */
   .squiggle {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 14 2, 22 12, 34 6 S 54 2, 66 7 S 88 11, 100 5 S 114 4, 118 7' fill='none' stroke='%23D9F76C' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 14 2, 22 12, 34 6 S 54 2, 66 7 S 88 11, 100 5 S 114 4, 118 7' fill='none' stroke='%23C8F53C' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-size: 100% 0.32em;
     background-position: 0 100%;
     padding-bottom: 0.12em;
   }
   .squiggle-peach {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 14 2, 22 12, 34 6 S 54 2, 66 7 S 88 11, 100 5 S 114 4, 118 7' fill='none' stroke='%23FF897D' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 14 2, 22 12, 34 6 S 54 2, 66 7 S 88 11, 100 5 S 114 4, 118 7' fill='none' stroke='%238F7BFF' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
   }
 
   .skeleton {
@@ -345,7 +356,29 @@
   .no-print {
     display: none !important;
   }
+  /* Paper is white: receipts and invoices print dark-on-light whatever the screen theme is. */
+  :root {
+    --color-canvas: #ffffff;
+    --color-white: #ffffff;
+    --color-ink: #111827;
+    --color-muted-ink: #4b5563;
+    --color-line: #d1d5db;
+    --color-line-strong: #6b7280;
+    --color-lavender: #f3f4f6;
+    --color-grape: #0f5132;
+    --color-grape-deep: #0f5132;
+    --color-lime: #e5f5ec;
+    --color-lime-soft: #f0faf4;
+    --color-blue-soft: #eef6fb;
+    --color-success-ink: #14532d;
+    --color-info-ink: #0c4a6e;
+    --color-warning-ink: #713f12;
+    --color-danger-ink: #7f1d1d;
+    --color-warning-soft: #fef9e7;
+    --color-danger-soft: #fdecec;
+    color-scheme: light;
+  }
   body {
-    background: #fff;
+    background: #ffffff;
   }
 }

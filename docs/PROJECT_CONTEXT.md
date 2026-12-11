@@ -49,10 +49,15 @@ assessed work, by any participant including partner organisations.
 
 ## Brand
 
-Electric Grape `#6845DB`, Fresh Lime `#D9F76C`, Peach Pop `#FF897D`, Daydream Blue
-`#BDE7FA`, Warm Canvas `#FFFDF7`, Midnight Ink `#25213D`, Soft Lavender `#E7DDFB`.
-Space Grotesk headlines, Plus Jakarta Sans body. Flat colour, ink outlines, no gradients,
-glass or heavy shadows, pills only for status, no fabricated testimonials or statistics.
+**Aurora theme** (owner decision, 12 December 2026 — replaces the original light palette).
+Night sky `#060D17`, raised surface `#0D1B29`, aurora green `#2EE694` (primary), aurora teal
+`#2FDDB5` (feature bands), emerald `#0B4A38`, ocean `#0E3F5E`, violet `#3B2C7A`, slate
+`#15293A`, pale mint text `#EAFFF6`. Space Grotesk headlines, Plus Jakarta Sans body. Flat
+surfaces with a soft aurora glow at the top of each page; no glass or heavy shadows, pills
+only for status, no fabricated testimonials or statistics.
+
+The original brand palette (Electric Grape, Fresh Lime, Peach Pop, Daydream Blue, Warm
+Canvas, Midnight Ink, Soft Lavender) is recorded in the source documents and in git history.
 
 ## Source documents
 

@@ -24,7 +24,7 @@ export function Logo({ href = "/", tone = "grape", className }: { href?: string 
   );
 }
 
-const INK = "#25213D";
+const INK = "#EAFFF6";
 
 /** A rotated label that looks stuck onto the page. The brand's signature device; use one or two per view. */
 export function Sticker({
@@ -57,7 +57,7 @@ export function Sticker({
 }
 
 /** Eight-point spark. */
-export function Spark({ className, fill = "#D9F76C" }: { className?: string; fill?: string }) {
+export function Spark({ className, fill = "#0B4A38" }: { className?: string; fill?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 48 48" className={className}>
       <path
@@ -75,9 +75,9 @@ export function Spark({ className, fill = "#D9F76C" }: { className?: string; fil
 export function Together({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 96 64" className={className}>
-      <circle cx="34" cy="32" r="26" fill="#FF897D" stroke={INK} strokeWidth="2" />
-      <circle cx="62" cy="32" r="26" fill="#BDE7FA" stroke={INK} strokeWidth="2" fillOpacity="0.92" />
-      <path d="M48 10.6 a26 26 0 0 1 0 42.8 a26 26 0 0 1 0 -42.8 Z" fill="#D9F76C" stroke={INK} strokeWidth="2" />
+      <circle cx="34" cy="32" r="26" fill="#3B2C7A" stroke={INK} strokeWidth="2" />
+      <circle cx="62" cy="32" r="26" fill="#0E3F5E" stroke={INK} strokeWidth="2" fillOpacity="0.92" />
+      <path d="M48 10.6 a26 26 0 0 1 0 42.8 a26 26 0 0 1 0 -42.8 Z" fill="#0B4A38" stroke={INK} strokeWidth="2" />
     </svg>
   );
 }
@@ -86,10 +86,10 @@ export function Together({ className }: { className?: string }) {
 export function Books({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 96 80" className={className}>
-      <rect x="10" y="54" width="76" height="18" rx="3" fill="#6845DB" stroke={INK} strokeWidth="2" />
-      <rect x="18" y="36" width="62" height="18" rx="3" fill="#D9F76C" stroke={INK} strokeWidth="2" transform="rotate(-3 49 45)" />
-      <rect x="14" y="17" width="66" height="18" rx="3" fill="#FF897D" stroke={INK} strokeWidth="2" transform="rotate(4 47 26)" />
-      <path d="M22 60 h18 M58 60 h16" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
+      <rect x="10" y="54" width="76" height="18" rx="3" fill="#2EE694" stroke={INK} strokeWidth="2" />
+      <rect x="18" y="36" width="62" height="18" rx="3" fill="#0B4A38" stroke={INK} strokeWidth="2" transform="rotate(-3 49 45)" />
+      <rect x="14" y="17" width="66" height="18" rx="3" fill="#3B2C7A" stroke={INK} strokeWidth="2" transform="rotate(4 47 26)" />
+      <path d="M22 60 h18 M58 60 h16" stroke="#0D1B29" strokeWidth="2.5" strokeLinecap="round" />
       <path d="M28 44 h22" stroke={INK} strokeWidth="2.5" strokeLinecap="round" transform="rotate(-3 49 45)" />
     </svg>
   );
@@ -99,8 +99,8 @@ export function Books({ className }: { className?: string }) {
 export function Chat({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 96 80" className={className}>
-      <path d="M8 12 h52 a6 6 0 0 1 6 6 v24 a6 6 0 0 1 -6 6 H30 l-12 11 v-11 H8 a6 6 0 0 1 -6 -6 V18 a6 6 0 0 1 6 -6 Z" fill="#BDE7FA" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-      <path d="M44 34 h44 a6 6 0 0 1 6 6 v20 a6 6 0 0 1 -6 6 h-8 v10 l-11 -10 H44 a6 6 0 0 1 -6 -6 V40 a6 6 0 0 1 6 -6 Z" fill="#D9F76C" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M8 12 h52 a6 6 0 0 1 6 6 v24 a6 6 0 0 1 -6 6 H30 l-12 11 v-11 H8 a6 6 0 0 1 -6 -6 V18 a6 6 0 0 1 6 -6 Z" fill="#0E3F5E" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M44 34 h44 a6 6 0 0 1 6 6 v20 a6 6 0 0 1 -6 6 h-8 v10 l-11 -10 H44 a6 6 0 0 1 -6 -6 V40 a6 6 0 0 1 6 -6 Z" fill="#0B4A38" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
       <path d="M14 26 h36 M14 35 h22" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
       <circle cx="54" cy="50" r="2.6" fill={INK} />
       <circle cx="66" cy="50" r="2.6" fill={INK} />
@@ -113,9 +113,9 @@ export function Chat({ className }: { className?: string }) {
 export function Idea({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 72 96" className={className}>
-      <path d="M36 8 a26 26 0 0 1 15 47 c-3 3 -4 6 -4 10 H25 c0 -4 -1 -7 -4 -10 A26 26 0 0 1 36 8 Z" fill="#D9F76C" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-      <rect x="24" y="66" width="24" height="9" rx="3" fill="#fff" stroke={INK} strokeWidth="2" />
-      <rect x="27" y="76" width="18" height="8" rx="3" fill="#6845DB" stroke={INK} strokeWidth="2" />
+      <path d="M36 8 a26 26 0 0 1 15 47 c-3 3 -4 6 -4 10 H25 c0 -4 -1 -7 -4 -10 A26 26 0 0 1 36 8 Z" fill="#0B4A38" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+      <rect x="24" y="66" width="24" height="9" rx="3" fill="#0D1B29" stroke={INK} strokeWidth="2" />
+      <rect x="27" y="76" width="18" height="8" rx="3" fill="#2EE694" stroke={INK} strokeWidth="2" />
       <path d="M29 46 l7 -11 l7 11" fill="none" stroke={INK} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M36 35 v30" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
     </svg>
@@ -126,19 +126,19 @@ export function Idea({ className }: { className?: string }) {
 export function Laptop({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 112 80" className={className}>
-      <rect x="18" y="8" width="76" height="50" rx="5" fill="#fff" stroke={INK} strokeWidth="2" />
-      <rect x="25" y="15" width="62" height="36" rx="2" fill="#E7DDFB" stroke={INK} strokeWidth="1.5" />
-      <rect x="32" y="36" width="8" height="10" fill="#6845DB" stroke={INK} strokeWidth="1.5" />
-      <rect x="44" y="30" width="8" height="16" fill="#FF897D" stroke={INK} strokeWidth="1.5" />
-      <rect x="56" y="24" width="8" height="22" fill="#D9F76C" stroke={INK} strokeWidth="1.5" />
+      <rect x="18" y="8" width="76" height="50" rx="5" fill="#0D1B29" stroke={INK} strokeWidth="2" />
+      <rect x="25" y="15" width="62" height="36" rx="2" fill="#15293A" stroke={INK} strokeWidth="1.5" />
+      <rect x="32" y="36" width="8" height="10" fill="#2EE694" stroke={INK} strokeWidth="1.5" />
+      <rect x="44" y="30" width="8" height="16" fill="#3B2C7A" stroke={INK} strokeWidth="1.5" />
+      <rect x="56" y="24" width="8" height="22" fill="#0B4A38" stroke={INK} strokeWidth="1.5" />
       <path d="M68 40 l5 -8 l5 4 l5 -10" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M6 62 h100 l-6 10 H12 Z" fill="#BDE7FA" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M6 62 h100 l-6 10 H12 Z" fill="#0E3F5E" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
     </svg>
   );
 }
 
 /** A verified badge: a rosette with a tick. */
-export function Rosette({ className, fill = "#D9F76C" }: { className?: string; fill?: string }) {
+export function Rosette({ className, fill = "#0B4A38" }: { className?: string; fill?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 64 64" className={className}>
       <path
@@ -157,22 +157,22 @@ export function Rosette({ className, fill = "#D9F76C" }: { className?: string; f
 export function Building({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 88 80" className={className}>
-      <rect x="10" y="22" width="40" height="52" fill="#BDE7FA" stroke={INK} strokeWidth="2" />
-      <rect x="50" y="38" width="28" height="36" fill="#E7DDFB" stroke={INK} strokeWidth="2" />
-      <path d="M6 22 L30 6 L54 22 Z" fill="#6845DB" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-      <rect x="18" y="32" width="9" height="9" fill="#fff" stroke={INK} strokeWidth="1.5" />
-      <rect x="33" y="32" width="9" height="9" fill="#D9F76C" stroke={INK} strokeWidth="1.5" />
-      <rect x="18" y="48" width="9" height="9" fill="#D9F76C" stroke={INK} strokeWidth="1.5" />
-      <rect x="33" y="48" width="9" height="9" fill="#fff" stroke={INK} strokeWidth="1.5" />
-      <rect x="58" y="48" width="12" height="8" fill="#fff" stroke={INK} strokeWidth="1.5" />
-      <rect x="25" y="62" width="10" height="12" fill="#FF897D" stroke={INK} strokeWidth="1.5" />
+      <rect x="10" y="22" width="40" height="52" fill="#0E3F5E" stroke={INK} strokeWidth="2" />
+      <rect x="50" y="38" width="28" height="36" fill="#15293A" stroke={INK} strokeWidth="2" />
+      <path d="M6 22 L30 6 L54 22 Z" fill="#2EE694" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+      <rect x="18" y="32" width="9" height="9" fill="#0D1B29" stroke={INK} strokeWidth="1.5" />
+      <rect x="33" y="32" width="9" height="9" fill="#0B4A38" stroke={INK} strokeWidth="1.5" />
+      <rect x="18" y="48" width="9" height="9" fill="#0B4A38" stroke={INK} strokeWidth="1.5" />
+      <rect x="33" y="48" width="9" height="9" fill="#0D1B29" stroke={INK} strokeWidth="1.5" />
+      <rect x="58" y="48" width="12" height="8" fill="#0D1B29" stroke={INK} strokeWidth="1.5" />
+      <rect x="25" y="62" width="10" height="12" fill="#3B2C7A" stroke={INK} strokeWidth="1.5" />
       <path d="M2 74 h84" stroke={INK} strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
 
 /** A friendly face made of simple shapes. Used at most once per page. */
-export function Smile({ className, fill = "#D9F76C" }: { className?: string; fill?: string }) {
+export function Smile({ className, fill = "#0B4A38" }: { className?: string; fill?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 80 80" className={className}>
       <circle cx="40" cy="40" r="36" fill={fill} stroke={INK} strokeWidth="2.5" />

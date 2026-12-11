@@ -69,7 +69,7 @@ export function ActionForm({
             ref={summaryRef}
             tabIndex={-1}
             role="alert"
-            className="mb-5 rounded-md border border-[#F3B9B2] bg-danger-soft px-4 py-3 text-danger-ink"
+            className="mb-5 rounded-md border border-[#7A2E36] bg-danger-soft px-4 py-3 text-danger-ink"
           >
             <p className="font-bold">{state.message}</p>
             {fieldErrors.length > 1 ? (

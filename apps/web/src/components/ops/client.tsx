@@ -29,7 +29,7 @@ export function ReconciliationResult() {
   const mismatches = state.ok ? (state.data?.mismatches as Mismatch[] | undefined) : undefined;
   if (!mismatches || mismatches.length === 0) return null;
   return (
-    <div className="mt-4 overflow-x-auto rounded-lg border border-[#F3B9B2] bg-danger-soft p-4">
+    <div className="mt-4 overflow-x-auto rounded-lg border border-[#7A2E36] bg-danger-soft p-4">
       <p className="font-bold text-danger-ink">Mismatches in this run</p>
       <ul className="mt-2 space-y-1.5 text-[0.9375rem]">
         {mismatches.map((mismatch, index) => (

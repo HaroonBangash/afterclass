@@ -68,6 +68,12 @@ The master development brief is the latest instruction and wins.
 | D-026 | Legal and policy pages are draft templates and say so on the page | Not legal advice | **Owner decision needed:** legal review |
 | D-027 | Learn, Careers, Student Life and Plus are not built; navigation and schema leave room | Brief: first four pillars first | — |
 
+## Brand
+
+| # | Decision | Why | Consequence |
+|---|---|---|---|
+| D-040 | **Aurora theme.** On 12 December 2026 the owner replaced the original light brand palette with a dark theme taken from a northern-lights photograph, across the website and the mobile app. The palette changed at token level, so every screen follows. The earlier "no gradients" rule is relaxed for one thing only: a soft aurora glow behind the top of each web page. | Owner preference; the original brief's palette is superseded by this later instruction | Token names are kept as role slots (see the header of `packages/design-tokens/src/index.ts`). All pairings re-checked: token contrast test, axe scan with 0 violations. Print stays dark-on-white. Still to do: app icons and splash artwork are placeholders in the old colours; the mobile app has no gradient backdrop; a light-mode alternative does not exist. |
+
 ## Process
 
 | # | Decision |

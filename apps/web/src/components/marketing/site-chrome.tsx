@@ -123,13 +123,13 @@ const FOOTER_GROUPS = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 bg-ink text-white">
+    <footer className="mt-24 bg-band text-white">
       <div className="mx-auto max-w-content px-5 py-14 sm:px-8">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,3fr)]">
           <div>
             <Logo tone="white" />
             <p className="mt-4 max-w-xs text-white/85">Student life is better together.</p>
-            <p className="mt-4 max-w-xs text-sm text-white/70">
+            <p className="mt-4 max-w-xs text-sm text-white/90">
               AfterClass supports learning. It never completes assessed work, sits exams or fabricates research — for students or for partners.
             </p>
           </div>
@@ -150,7 +150,7 @@ export function SiteFooter() {
             ))}
           </nav>
         </div>
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-white/20 pt-6 text-sm text-white/70">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-white/20 pt-6 text-sm text-white/90">
           <p>AfterClass is a working name; brand clearance is in progress. For adults aged 18 and over.</p>
           <p>Policies shown are draft templates pending legal review.</p>
         </div>

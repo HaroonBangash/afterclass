@@ -164,7 +164,7 @@ export default function HowItWorksPage() {
       </Wrap>
 
       {/* The lifecycle */}
-      <section aria-labelledby="lifecycle" className="scroll-mt-24 bg-ink text-white" id="lifecycle-section">
+      <section aria-labelledby="lifecycle" className="scroll-mt-24 bg-band text-white" id="lifecycle-section">
         <Wrap className="py-14 sm:py-20">
           <div className="max-w-2xl">
             <p className="eyebrow text-lime">The marketplace, step by step</p>

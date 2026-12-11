@@ -32,7 +32,7 @@ export function DialogButton({
       <dialog
         ref={ref}
         aria-label={title}
-        className="m-auto w-[min(34rem,calc(100vw-2rem))] rounded-xl border-[1.5px] border-ink bg-white p-0 text-ink backdrop:bg-ink/60"
+        className="m-auto w-[min(34rem,calc(100vw-2rem))] rounded-xl border-[1.5px] border-ink bg-white p-0 text-ink backdrop:bg-black/70"
         onClick={(event) => {
           // A click on the backdrop (the dialog element itself) closes it.
           if (event.target === ref.current) ref.current?.close();

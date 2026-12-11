@@ -235,7 +235,7 @@ export function DateTimeChooser({ value, onChange }: { value: Date | null; onCha
 
 const styles = StyleSheet.create({
   bannerActions: { flexDirection: "row", flexWrap: "wrap", gap: space[2], marginTop: space[2] },
-  backdrop: { flex: 1, backgroundColor: "rgba(37, 33, 61, 0.55)", justifyContent: "flex-end" },
+  backdrop: { flex: 1, backgroundColor: "rgba(1, 4, 9, 0.72)", justifyContent: "flex-end" },
   sheet: { backgroundColor: colors.canvas, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, maxHeight: "90%" },
   sheetContent: { padding: space[5], gap: space[4], paddingBottom: space[10] },
   subjectGroups: { gap: space[3] },

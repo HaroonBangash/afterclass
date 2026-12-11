@@ -70,7 +70,7 @@ const BUTTON_COLORS = {
   secondary: { background: colors.white, pressed: colors.grapeWash, text: colors.ink, border: colors.ink },
   ghost: { background: "transparent", pressed: colors.grapeWash, text: colors.grapeDeep, border: "transparent" },
   danger: { background: colors.white, pressed: colors.dangerSoft, text: colors.dangerInk, border: colors.dangerInk },
-  lime: { background: colors.lime, pressed: "#C9EA52", text: colors.ink, border: colors.ink },
+  lime: { background: colors.lime, pressed: "#0E5A45", text: colors.ink, border: colors.ink },
 } as const;
 
 export function Button({ label, onPress, variant = "primary", loading, disabled, icon, sticker: withSticker, compact, accessibilityHint, style }: ButtonProps) {

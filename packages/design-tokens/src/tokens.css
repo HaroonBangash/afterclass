@@ -5,30 +5,31 @@
  */
 @theme {
   /* Brand palette */
-  --color-grape: #6845DB;
-  --color-lime: #D9F76C;
-  --color-peach: #FF897D;
-  --color-blue: #BDE7FA;
-  --color-canvas: #FFFDF7;
-  --color-ink: #25213D;
-  --color-lavender: #E7DDFB;
-  --color-muted-ink: #625D74;
+  --color-grape: #2EE694;
+  --color-lime: #0B4A38;
+  --color-peach: #3B2C7A;
+  --color-blue: #0E3F5E;
+  --color-canvas: #060D17;
+  --color-ink: #EAFFF6;
+  --color-lavender: #15293A;
+  --color-muted-ink: #9FB9B2;
 
   /* Derived tones */
-  --color-grape-deep: #4F31B8;
-  --color-grape-wash: #F4F0FE;
-  --color-white: #FFFFFF;
-  --color-line: #E4DEEE;
-  --color-line-strong: #8F88A6;
-  --color-lime-soft: #F1FBC8;
-  --color-peach-soft: #FFE3DF;
-  --color-blue-soft: #E3F5FD;
-  --color-success-ink: #1E5F33;
-  --color-warning-ink: #7A4A00;
-  --color-warning-soft: #FFF0CF;
-  --color-danger-ink: #A81F2B;
-  --color-danger-soft: #FDE7E4;
-  --color-info-ink: #0F4C68;
+  --color-grape-deep: #8CFFC6;
+  --color-grape-wash: #0F2230;
+  --color-white: #0D1B29;
+  --color-band: #2FDDB5;
+  --color-line: #1F3445;
+  --color-line-strong: #5F8394;
+  --color-lime-soft: #0B3A2E;
+  --color-peach-soft: #251C4D;
+  --color-blue-soft: #0B2C42;
+  --color-success-ink: #6DF2A8;
+  --color-warning-ink: #FFD479;
+  --color-warning-soft: #3A2C0A;
+  --color-danger-ink: #FF9A9A;
+  --color-danger-soft: #401A20;
+  --color-info-ink: #8FD8FF;
 
   /* Typography. The font variables are set by next/font in the root layout. */
   --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -40,9 +41,9 @@
   --radius-lg: 16px;
   --radius-xl: 24px;
 
-  /* The one sticker shadow: flat ink offset, no blur. */
-  --shadow-sticker: 3px 3px 0 0 #25213D;
-  --shadow-sticker-sm: 2px 2px 0 0 #25213D;
+  /* The one sticker shadow: flat aurora-teal offset, no blur. */
+  --shadow-sticker: 3px 3px 0 0 #2FDDB5;
+  --shadow-sticker-sm: 2px 2px 0 0 #2FDDB5;
 
   /* Layout */
   --container-content: 1200px;

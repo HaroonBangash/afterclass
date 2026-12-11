@@ -22,9 +22,9 @@ ensureServerInitialised();
  */
 export default function SandboxCheckoutPage(props: PageProps<"/sandbox/checkout/[ref]">) {
   return (
-    <div className="min-h-dvh bg-ink px-4 py-8 text-ink sm:py-14">
+    <div className="min-h-dvh bg-band px-4 py-8 text-ink sm:py-14">
       <main id="main" className="mx-auto max-w-lg">
-        <div className="mb-4 rounded-md border-[1.5px] border-ink bg-[#FFE08A] px-4 py-3 text-center font-bold">
+        <div className="mb-4 rounded-md border-[1.5px] border-ink bg-[#5A4A12] px-4 py-3 text-center font-bold">
           SIMULATED PAYMENT PROVIDER — no card is requested and no money moves
         </div>
         <div className="rounded-xl border-[1.5px] border-ink bg-white p-6 sm:p-8">
