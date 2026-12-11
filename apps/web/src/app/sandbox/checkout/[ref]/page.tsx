@@ -24,7 +24,7 @@ export default function SandboxCheckoutPage(props: PageProps<"/sandbox/checkout/
   return (
     <div className="min-h-dvh bg-band px-4 py-8 text-ink sm:py-14">
       <main id="main" className="mx-auto max-w-lg">
-        <div className="mb-4 rounded-md border-[1.5px] border-ink bg-[#5A4A12] px-4 py-3 text-center font-bold">
+        <div className="mb-4 rounded-md border-[1.5px] border-ink bg-[#FFE9A8] px-4 py-3 text-center font-bold">
           SIMULATED PAYMENT PROVIDER — no card is requested and no money moves
         </div>
         <div className="rounded-xl border-[1.5px] border-ink bg-white p-6 sm:p-8">
@@ -32,7 +32,7 @@ export default function SandboxCheckoutPage(props: PageProps<"/sandbox/checkout/
             <Checkout params={props.params} searchParams={props.searchParams} />
           </Suspense>
         </div>
-        <p className="mt-5 text-center text-sm text-white/80">
+        <p className="mt-5 text-center text-sm text-white/90">
           Sandbox for <Logo href={null} tone="white" className="!text-base" /> · Not a real payment page
         </p>
       </main>

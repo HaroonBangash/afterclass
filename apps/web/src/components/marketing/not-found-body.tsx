@@ -36,7 +36,7 @@ export function NotFoundBody() {
         </p>
       </div>
       <div aria-hidden className="hidden justify-self-center md:block">
-        <Smile className="h-48 w-48 -rotate-12" fill="#3B2C7A" />
+        <Smile className="h-48 w-48 -rotate-12" fill="#FFE2CF" />
       </div>
     </div>
   );

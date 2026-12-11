@@ -2,6 +2,12 @@
 
 Newest first. Keep entries short; link to the matrix and testing report for detail.
 
+## 12 December 2026 — Glass theme trial (D-041)
+
+- Replaced the dark Aurora theme with a light green glassmorphism theme at the owner's request; added motion to most website sections (scroll reveal, animated green bands, button sheen, card lift, pointer spotlight, floating hero cards, scrolling subjects strip), all switched off under reduced motion.
+- Found and fixed during the change: a JavaScript scroll-reveal that edited markup before React took over the page (hid content, raised an error) — replaced with pure CSS scroll-driven animation; a headline word made invisible by two animations; three low-contrast texts.
+- Verified: 217 backend tests; 46 browser journeys and responsive checks; axe scans with 0 violations; type-check, lint, production build.
+
 ## 4-12 December 2026 — device testing begins; Aurora theme
 
 - Mobile app opened on a real Android phone through Expo Go against staging. First findings fixed: status pills running off cards (all title-and-pill rows now wrap), cut-off tab and segment labels, avatar added to the home greeting.

@@ -27,15 +27,16 @@ export default function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organisationJsonLd) }} />
 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="mx-auto grid max-w-content items-center gap-10 px-5 pb-14 pt-10 sm:px-8 sm:pt-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pb-20">
+      <section className="bg-band text-white">
+        <div className="mx-auto grid max-w-content items-center gap-10 px-5 pb-16 pt-10 sm:px-8 sm:pt-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pb-24">
         <div>
           <Sticker color="lime" tilt={-3}>
             Student life is better together
           </Sticker>
           <h1 className="mt-6 text-[2.6rem] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[3.6rem] lg:text-[4.25rem]">
-            University is hard. Doing it <span className="squiggle squiggle-peach">alone</span> shouldn&rsquo;t be your only option.
+            University is hard. Doing it <span className="squiggle squiggle-peach"><span className="text-shimmer">alone</span></span> shouldn&rsquo;t be your only option.
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-muted-ink sm:text-xl">
+          <p className="mt-6 max-w-xl text-lg text-white/90 sm:text-xl">
             Find your people, connect with experts, learn new skills and make the most of student life.
           </p>
           <div className="mt-8 flex flex-wrap gap-3.5">
@@ -56,26 +57,46 @@ export default function HomePage() {
 
         {/* A collage of the four things you can do here. Decorative; the same content follows as text below. */}
         <div aria-hidden className="relative mx-auto h-[22rem] w-full max-w-md sm:h-[26rem]">
-          <div className="absolute left-0 top-6 w-[58%] -rotate-3 rounded-xl border-[1.5px] border-ink bg-peach p-5 shadow-sticker">
+          <div className="float-a absolute left-0 top-6 w-[58%] rounded-xl border-[1.5px] border-ink bg-peach p-5 text-ink shadow-sticker" style={{ ["--tilt" as string]: "-3deg" }}>
             <Chat className="h-20 w-auto" />
             <p className="mt-3 font-display text-lg font-bold leading-tight">Ask the room. Someone has been stuck there too.</p>
           </div>
-          <div className="absolute right-0 top-0 w-[46%] rotate-3 rounded-xl border-[1.5px] border-ink bg-blue p-4 shadow-sticker">
+          <div className="float-b absolute right-0 top-0 w-[46%] rounded-xl border-[1.5px] border-ink bg-blue p-4 text-ink shadow-sticker" style={{ ["--tilt" as string]: "3deg" }}>
             <Laptop className="h-16 w-auto" />
             <p className="mt-2 font-display font-bold leading-tight">Learn it properly, at your pace.</p>
           </div>
-          <div className="absolute bottom-0 left-[8%] w-[50%] rotate-2 rounded-xl border-[1.5px] border-ink bg-white p-4 shadow-sticker">
+          <div className="float-b absolute bottom-0 left-[8%] w-[50%] rounded-xl border-[1.5px] border-ink bg-white p-4 text-ink shadow-sticker" style={{ ["--tilt" as string]: "2deg", animationDelay: "-3s" }}>
             <div className="flex items-center gap-3">
               <Rosette className="h-11 w-11" />
               <p className="font-display font-bold leading-tight">Experts whose credentials we check.</p>
             </div>
           </div>
-          <div className="absolute bottom-10 right-[2%] w-[40%] -rotate-6 rounded-xl border-[1.5px] border-ink bg-lime p-4 shadow-sticker">
+          <div className="float-a absolute bottom-10 right-[2%] w-[40%] rounded-xl border-[1.5px] border-ink bg-lime p-4 text-ink shadow-sticker" style={{ ["--tilt" as string]: "-6deg", animationDelay: "-2s" }}>
             <Together className="h-14 w-auto" />
             <p className="mt-2 font-display font-bold leading-tight">Find your people.</p>
           </div>
-          <Spark className="float-slow absolute right-[38%] top-[36%] h-12 w-12" fill="#3B2C7A" />
+          <Spark className="float-slow absolute right-[38%] top-[36%] h-12 w-12" fill="#FFE2CF" />
           <Smile className="absolute -left-3 bottom-24 h-12 w-12 -rotate-12" />
+        </div>
+        </div>
+      </section>
+
+      {/* ── Subjects strip: a moving list of what people learn here (from the real catalogue) ── */}
+      <section aria-label="Subjects you can learn" className="border-b border-line py-5">
+        <div className="marquee" tabIndex={0} aria-label="Subjects on AfterClass. Hover or focus to pause.">
+          <ul className="marquee-track px-5">
+            {[0, 1].flatMap((copy) =>
+              SUBJECT_CATEGORIES.flatMap((category): ReadonlyArray<{ slug: string; name: string }> => category.subjects).map((subject) => (
+                <li
+                  key={`${copy}-${subject.slug}`}
+                  aria-hidden={copy === 1 ? true : undefined}
+                  className="whitespace-nowrap rounded-lg border border-ink bg-white px-4 py-2 text-sm font-bold"
+                >
+                  {subject.name}
+                </li>
+              )),
+            )}
+          </ul>
         </div>
       </section>
 
@@ -125,7 +146,7 @@ export default function HomePage() {
 
             <Link href="/talent" className="group rounded-xl border-[1.5px] border-ink bg-lavender p-6 no-underline transition-transform hover:-translate-y-0.5 lg:col-span-5">
               <div className="flex items-start gap-4">
-                <Rosette className="h-12 w-12 shrink-0" fill="#0D1B29" />
+                <Rosette className="h-12 w-12 shrink-0" fill="#FFFFFF" />
                 <div>
                   <p className="eyebrow">AfterClass Talent</p>
                   <h3 className="mt-2 text-2xl font-bold leading-tight">Teach what you know and keep 80% of what you charge</h3>
@@ -274,7 +295,7 @@ export default function HomePage() {
               action: { label: "Create a free account", href: "/register" },
             },
             {
-              icon: <Rosette className="h-16 w-auto" fill="#15293A" />,
+              icon: <Rosette className="h-16 w-auto" fill="#E2F0E6" />,
               who: "Talent",
               line: "Share what you know. Be paid fairly for it.",
               detail: "Apply with your qualifications, get verified by a person, then propose on requests that match your skills. Free to join, no bidding fees.",

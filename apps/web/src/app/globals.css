@@ -4,14 +4,16 @@
 @source "../../../../packages/core/src";
 
 /*
- * AfterClass web design system — base layer and the handful of component
- * classes that every surface shares. Everything else is utilities in markup.
+ * AfterClass web design system — "Glass" theme (owner decision D-041).
  *
- * House rules (CLAUDE.md §Design):
- *   flat colour, no gradients, no blur, no soft drop shadows;
- *   the only shadow is the flat "sticker" offset, on primary calls to action and hero stickers;
+ * House rules:
+ *   light and vibrant: a pale mint canvas with soft green light, frosted-glass surfaces,
+ *   and deep green animated bands where a strong section is wanted;
  *   pills are for status labels only — buttons and inputs use 12px corners;
- *   every interactive element is at least 44px tall and has a visible focus ring.
+ *   every interactive element is at least 44px tall and has a visible focus ring;
+ *   all motion is decorative, gentle, and switched off for people who ask for reduced motion.
+ * The glass and motion rules live at the end of this file, outside the layers, so they apply
+ * on top of utilities.
  */
 
 @layer base {
@@ -21,17 +23,16 @@
   }
 
   html {
-    /* Native controls, scrollbars and autofill follow the dark theme. */
-    color-scheme: dark;
+    color-scheme: light;
   }
   body {
-    /* Aurora backdrop: soft green, teal and violet light at the top of every page, over the night
-       sky. This is the one place gradients are used (owner decision D-040); surfaces stay flat. */
+    /* Soft spring-green light over a pale mint canvas. */
     background:
-      radial-gradient(1100px 560px at 12% -8%, rgb(46 230 148 / 0.17), transparent 62%),
-      radial-gradient(900px 520px at 88% -6%, rgb(98 78 200 / 0.22), transparent 60%),
-      radial-gradient(1000px 640px at 52% -12%, rgb(47 221 181 / 0.10), transparent 70%),
+      radial-gradient(900px 620px at 6% -6%, rgb(110 231 160 / 0.38), transparent 62%),
+      radial-gradient(820px 560px at 96% 4%, rgb(52 199 111 / 0.22), transparent 60%),
+      radial-gradient(1100px 760px at 50% 105%, rgb(190 242 100 / 0.18), transparent 62%),
       var(--color-canvas);
+    background-attachment: fixed;
     background-repeat: no-repeat;
     color: var(--color-ink);
     font-family: var(--font-sans);
@@ -124,8 +125,7 @@
     background: var(--color-grape-deep);
   }
   .btn-primary:active:not(:disabled) {
-    transform: translate(3px, 3px);
-    box-shadow: 0 0 0 0 var(--color-ink);
+    transform: scale(0.97);
   }
 
   .btn-lime {
@@ -135,11 +135,10 @@
     box-shadow: var(--shadow-sticker);
   }
   .btn-lime:hover:not(:disabled) {
-    background: #0E5A45;
+    background: #C3EDA6;
   }
   .btn-lime:active:not(:disabled) {
-    transform: translate(3px, 3px);
-    box-shadow: 0 0 0 0 var(--color-ink);
+    transform: scale(0.97);
   }
 
   .btn-secondary {
@@ -205,7 +204,7 @@
     line-height: 1.4;
   }
   .input::placeholder {
-    color: #7C99A0;
+    color: #6B8577;
   }
   .input:hover {
     border-color: var(--color-ink);
@@ -220,7 +219,7 @@
   }
   select.input {
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23EAFFF6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%230D2B1D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.875rem center;
     padding-right: 2.5rem;
@@ -310,14 +309,14 @@
 
   /* Hand-drawn underline used under one word per headline, never more. */
   .squiggle {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 14 2, 22 12, 34 6 S 54 2, 66 7 S 88 11, 100 5 S 114 4, 118 7' fill='none' stroke='%23C8F53C' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 14 2, 22 12, 34 6 S 54 2, 66 7 S 88 11, 100 5 S 114 4, 118 7' fill='none' stroke='%2334C76F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-size: 100% 0.32em;
     background-position: 0 100%;
     padding-bottom: 0.12em;
   }
   .squiggle-peach {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 14 2, 22 12, 34 6 S 54 2, 66 7 S 88 11, 100 5 S 114 4, 118 7' fill='none' stroke='%238F7BFF' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 14 2, 22 12, 34 6 S 54 2, 66 7 S 88 11, 100 5 S 114 4, 118 7' fill='none' stroke='%23FF8A5B' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
   }
 
   .skeleton {
@@ -380,5 +379,232 @@
   }
   body {
     background: #ffffff;
+  }
+}
+
+
+/* ═════════════════════════════════════════════════════════════════════════
+ * Glass theme and motion (D-041). Unlayered on purpose: it sits on top of utilities.
+ * ═════════════════════════════════════════════════════════════════════════ */
+
+/* Outlines: soft forest lines instead of hard ink, so the glass reads as glass. */
+.border-ink {
+  border-color: rgb(13 43 29 / 0.24);
+}
+
+/* Frosted-glass surfaces: cards and every rounded white panel. */
+:is(.card, .card-ink, .glass),
+.bg-white:is(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-md) {
+  background-color: rgb(255 255 255 / 0.66);
+  background-image: radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), rgb(255 255 255 / 0.75), transparent 55%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border-color: rgb(255 255 255 / 0.9);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 0 0 1px rgb(13 43 29 / 0.06),
+    0 16px 36px -20px rgb(13 43 29 / 0.35);
+}
+/* Tinted panels become tinted glass. */
+:is(.bg-lime, .bg-peach, .bg-blue, .bg-lavender):is(.rounded-lg, .rounded-xl, .rounded-2xl) {
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border-color: rgb(255 255 255 / 0.85);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 16px 36px -22px rgb(13 43 29 / 0.4);
+}
+.bg-lime:is(.rounded-lg, .rounded-xl, .rounded-2xl) { background-color: rgb(212 244 191 / 0.82); }
+.bg-peach:is(.rounded-lg, .rounded-xl, .rounded-2xl) { background-color: rgb(255 226 207 / 0.82); }
+.bg-blue:is(.rounded-lg, .rounded-xl, .rounded-2xl) { background-color: rgb(211 238 245 / 0.82); }
+.bg-lavender:is(.rounded-lg, .rounded-xl, .rounded-2xl) { background-color: rgb(226 240 230 / 0.82); }
+
+/* Sticky headers: frosted so content glides underneath. */
+header.sticky.bg-canvas {
+  background-color: rgb(242 250 244 / 0.72);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+}
+
+/* Deep green bands with slowly drifting light, where the dark sections used to be. */
+.bg-band {
+  background-color: var(--color-band);
+  background-image:
+    radial-gradient(55% 75% at 18% 12%, rgb(74 222 128 / 0.24), transparent 62%),
+    radial-gradient(50% 70% at 86% 88%, rgb(163 230 53 / 0.18), transparent 62%),
+    linear-gradient(135deg, #0a3a22 0%, #0f5a33 48%, #0b4428 100%);
+  background-size: 220% 220%, 220% 220%, 100% 100%;
+  animation: band-drift 22s ease-in-out infinite alternate;
+}
+/* Panels on a band stay light, frosted glass with dark text, so their contents read the same
+   as everywhere else. */
+.bg-band :is(.card, .card-ink, .glass),
+.bg-band .bg-white:is(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-md) {
+  background-color: rgb(255 255 255 / 0.84);
+  border-color: rgb(255 255 255 / 0.6);
+  color: var(--color-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 18px 40px -22px rgb(0 0 0 / 0.55);
+}
+/* Clear glass for the outlined boxes that carry light text on a band. */
+.bg-band :is(.bg-white\/5, .bg-white\/10) {
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+/* Buttons on a band: the main action turns spring green, the second one clear glass. */
+.bg-band .btn-primary {
+  background-color: var(--color-lime);
+  color: var(--color-ink);
+  border-color: rgb(255 255 255 / 0.6);
+}
+.bg-band .btn-primary:hover:not(:disabled) {
+  background-color: #ffffff;
+}
+.bg-band .btn-lime {
+  background-color: rgb(255 255 255 / 0.12);
+  color: #ffffff;
+  border-color: rgb(255 255 255 / 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.bg-band .btn-lime:hover:not(:disabled) {
+  background-color: rgb(255 255 255 / 0.22);
+}
+/* Full-width white stripes become a pale frosted layer over the green light. */
+section.bg-white:not([class*="rounded"]) {
+  background-color: rgb(255 255 255 / 0.55);
+}
+.bg-band :is(.link, .prose-afterclass a) {
+  color: var(--color-lime);
+}
+.bg-band .border-ink {
+  border-color: rgb(255 255 255 / 0.3);
+}
+@keyframes band-drift {
+  from { background-position: 0% 0%, 100% 100%, 0 0; }
+  to { background-position: 100% 70%, 0% 25%, 0 0; }
+}
+
+/* Primary buttons: a living green with a sheen that sweeps across on hover. */
+.btn-primary {
+  border-color: rgb(255 255 255 / 0.35);
+  background-image: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.28) 48%, transparent 66%);
+  background-size: 250% 100%;
+  background-position: 120% 0;
+  background-repeat: no-repeat;
+  transition: background-position 700ms var(--ease-brand), transform 140ms var(--ease-brand), box-shadow 200ms var(--ease-brand), background-color 160ms;
+}
+.btn-primary:hover:not(:disabled) {
+  background-position: -40% 0;
+  box-shadow: 0 14px 30px -12px rgb(17 115 58 / 0.7);
+}
+.btn-lime,
+.btn-secondary {
+  border-color: rgb(13 43 29 / 0.22);
+}
+.btn-secondary {
+  background-color: rgb(255 255 255 / 0.7);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.sticker {
+  border-color: rgb(13 43 29 / 0.2);
+}
+
+/* Cards that are links lift towards you. */
+:is(a.card, a.card-ink, a.rounded-xl, a.rounded-lg) {
+  transition: transform 220ms var(--ease-brand), box-shadow 220ms var(--ease-brand);
+}
+:is(a.card, a.card-ink, a.rounded-xl, a.rounded-lg):hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 26px 46px -22px rgb(17 115 58 / 0.5);
+}
+
+/* Living headline word. */
+.text-shimmer {
+  background-image: linear-gradient(100deg, #0e6631 0%, #1fa25a 30%, #7ed957 50%, #1fa25a 70%, #0e6631 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s ease-in-out infinite;
+}
+.bg-band .text-shimmer {
+  background-image: linear-gradient(100deg, #b9f5cc 0%, #ffffff 30%, #d9f99d 50%, #ffffff 70%, #b9f5cc 100%);
+}
+@keyframes shimmer {
+  0%, 100% { background-position: 0% 0; }
+  50% { background-position: 100% 0; }
+}
+
+/* Gentle floating for decorative pieces. */
+.float-a { animation: float-a 7s ease-in-out infinite; }
+.float-b { animation: float-b 9s ease-in-out infinite; }
+@keyframes float-b {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
+  50% { transform: translateY(-10px) rotate(var(--tilt, 0deg)); }
+}
+
+/* Scrolling strip of subjects. */
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 0.75rem;
+  animation: marquee 48s linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* Scroll reveal: sections and cards fade and rise as they scroll into view. Pure CSS
+   (scroll-driven animations), so it never fights React and never hides content: browsers
+   without support, and visitors who ask for reduced motion, simply see everything in place. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main :is(section, .card, .card-ink, a.rounded-xl, [data-reveal]):not(.bg-band, .float-a, .float-b, .skeleton) {
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+    main :is(section, [data-reveal]):not(.bg-band) .squiggle {
+      animation: squiggle-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 35%;
+    }
+  }
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes squiggle-draw {
+  from { background-size: 0% 0.32em; }
+  to { background-size: 100% 0.32em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-band,
+  .text-shimmer,
+  .float-a,
+  .float-b,
+  .marquee-track {
+    animation: none !important;
   }
 }

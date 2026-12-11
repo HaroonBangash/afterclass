@@ -23,6 +23,9 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   reporter: [["list"]],
   use: {
+    // Tests assert behaviour, not motion: decorative animation is switched off, as it is for any
+    // visitor who asks for reduced motion.
+    reducedMotion: "reduce",
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",
     extraHTTPHeaders: { "x-forwarded-for": runAddress },
     // A missing control should fail in seconds, not use up the whole test timeout.

@@ -226,7 +226,7 @@ export function WordingCheck({ fields, context }: { fields: string[]; context: "
   return (
     <div ref={ref}>
       {result.verdict !== "clear" ? (
-        <div role="status" className="rounded-lg border border-[#6B5417] bg-warning-soft px-4 py-3 text-warning-ink">
+        <div role="status" className="rounded-lg border border-[#F2D08A] bg-warning-soft px-4 py-3 text-warning-ink">
           <p className="font-bold">
             {result.verdict === "likely_prohibited" ? "This wording describes something AfterClass does not allow" : "A quick check on your wording"}
           </p>

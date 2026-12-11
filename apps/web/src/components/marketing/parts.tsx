@@ -177,7 +177,7 @@ export function CardGridSkeleton({ count = 6 }: { count?: number }) {
 /** The unmissable banner on every policy page. */
 export function DraftBanner({ version }: { version: string }) {
   return (
-    <div role="note" className="border-b-[1.5px] border-ink bg-[#5A4A12]">
+    <div role="note" className="border-b-[1.5px] border-ink bg-[#FFE9A8]">
       <div className="mx-auto max-w-content px-5 py-4 sm:px-8">
         <p className="font-display text-lg font-bold">
           Draft template — not yet reviewed by qualified legal professionals. Not legal advice and not yet in force.

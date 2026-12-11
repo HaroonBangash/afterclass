@@ -6,8 +6,8 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "afterclass",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#060D17",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F2FAF4",
     "ios": {
       "bundleIdentifier": "app.afterclass.mobile",
       "supportsTablet": true,
@@ -18,7 +18,7 @@
     "android": {
       "package": "app.afterclass.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#2EE694",
+        "backgroundColor": "#11733A",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -36,7 +36,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#2EE694",
+          "backgroundColor": "#11733A",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120
         }
@@ -44,7 +44,7 @@
       [
         "expo-notifications",
         {
-          "color": "#2EE694"
+          "color": "#11733A"
         }
       ],
       [

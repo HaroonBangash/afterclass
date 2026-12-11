@@ -73,6 +73,8 @@ The master development brief is the latest instruction and wins.
 | # | Decision | Why | Consequence |
 |---|---|---|---|
 | D-040 | **Aurora theme.** On 12 December 2026 the owner replaced the original light brand palette with a dark theme taken from a northern-lights photograph, across the website and the mobile app. The palette changed at token level, so every screen follows. The earlier "no gradients" rule is relaxed for one thing only: a soft aurora glow behind the top of each web page. | Owner preference; the original brief's palette is superseded by this later instruction | Token names are kept as role slots (see the header of `packages/design-tokens/src/index.ts`). All pairings re-checked: token contrast test, axe scan with 0 violations. Print stays dark-on-white. Still to do: app icons and splash artwork are placeholders in the old colours; the mobile app has no gradient backdrop; a light-mode alternative does not exist. |
+| D-041 | **Glass theme (trial).** The owner found the Aurora theme too dark and asked for a light, vibrant green glassmorphism look with at least half of the website's sections in motion. Tokens moved to a light palette; web surfaces became frosted glass; the dark sections became deep green bands with drifting light; motion added (scroll reveal, animated bands, button sheen, card lift, pointer spotlight, floating hero cards, a scrolling subjects strip). Supersedes D-040's palette and its "flat surfaces" rule. | Owner preference after seeing Aurora | Contrast re-verified (token test; axe 0 violations). Motion is off under reduced-motion. Mobile has the palette but no glass or motion. Reverting is a token and stylesheet change (git history). |
+
 
 ## Process
 

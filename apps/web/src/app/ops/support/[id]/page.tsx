@@ -41,7 +41,7 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
                   key={message.id}
                   className={cx(
                     "rounded-lg border px-4 py-3",
-                    message.internal ? "border-[#6B5417] bg-warning-soft" : message.from_staff ? "border-line bg-grape-wash" : "border-line bg-white",
+                    message.internal ? "border-[#F2D08A] bg-warning-soft" : message.from_staff ? "border-line bg-grape-wash" : "border-line bg-white",
                   )}
                 >
                   <p className="flex flex-wrap items-baseline gap-x-2 text-sm">

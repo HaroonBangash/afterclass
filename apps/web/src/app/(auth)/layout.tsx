@@ -21,7 +21,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
             </Sticker>
           </div>
         </div>
-        <p className="text-sm text-white/80">For adults aged 18 and over. Learning support only — never assessed work done for you.</p>
+        <p className="text-sm text-white/90">For adults aged 18 and over. Learning support only — never assessed work done for you.</p>
       </aside>
       <div className="flex flex-col">
         <header className="flex items-center justify-between px-5 py-4 sm:px-8 lg:justify-end">

@@ -35,11 +35,11 @@ export default function TalentPage() {
             </div>
           </div>
           <div aria-hidden className="relative mx-auto hidden h-56 w-64 lg:block">
-            <Rosette className="absolute left-4 top-0 h-44 w-44 -rotate-6" fill="#0D1B29" />
+            <Rosette className="absolute left-4 top-0 h-44 w-44 -rotate-6" fill="#FFFFFF" />
             <Sticker color="lime" tilt={7} className="absolute bottom-2 right-0">
               Keep {keepPercent}
             </Sticker>
-            <Spark className="float-slow absolute right-2 top-2 h-11 w-11" fill="#3B2C7A" />
+            <Spark className="float-slow absolute right-2 top-2 h-11 w-11" fill="#FFE2CF" />
           </div>
         </div>
       </header>

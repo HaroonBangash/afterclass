@@ -48,7 +48,7 @@ function IntegrityHint({ initial }: { initial: string }) {
     <div>
       <TextAreaWatcher onChange={setText} />
       {result.verdict !== "clear" ? (
-        <div role="status" className="mt-3 rounded-lg border border-[#6B5417] bg-warning-soft px-4 py-3 text-warning-ink">
+        <div role="status" className="mt-3 rounded-lg border border-[#F2D08A] bg-warning-soft px-4 py-3 text-warning-ink">
           <p className="font-bold">{result.verdict === "likely_prohibited" ? "This reads like something we cannot help with" : "A quick check before you send this"}</p>
           <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
             {result.flags.map((flag) => (

@@ -8,16 +8,16 @@ const css = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),
 const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 
 describe("design tokens", () => {
-  it("uses the approved Aurora palette exactly (owner decision D-040)", () => {
+  it("uses the approved Glass palette exactly (owner decision D-041)", () => {
     expect(palette).toEqual({
-      grape: "#2EE694",
-      lime: "#0B4A38",
-      peach: "#3B2C7A",
-      blue: "#0E3F5E",
-      canvas: "#060D17",
-      ink: "#EAFFF6",
-      lavender: "#15293A",
-      mutedInk: "#9FB9B2",
+      grape: "#11733A",
+      lime: "#D4F4BF",
+      peach: "#FFE2CF",
+      blue: "#D3EEF5",
+      canvas: "#F2FAF4",
+      ink: "#0D2B1D",
+      lavender: "#E2F0E6",
+      mutedInk: "#41604F",
     });
   });
 

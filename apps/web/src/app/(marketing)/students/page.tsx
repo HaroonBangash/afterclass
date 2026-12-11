@@ -42,7 +42,7 @@ export default function StudentsPage() {
           <div className="absolute bottom-0 right-0 rotate-3 rounded-xl border-[1.5px] border-ink bg-blue p-5 shadow-sticker">
             <Chat className="h-20 w-auto" />
           </div>
-          <Spark className="float-slow absolute right-10 top-0 h-12 w-12" fill="#3B2C7A" />
+          <Spark className="float-slow absolute right-10 top-0 h-12 w-12" fill="#FFE2CF" />
           <Smile className="absolute bottom-4 left-10 h-12 w-12 -rotate-12" />
         </div>
       </header>

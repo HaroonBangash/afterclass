@@ -227,7 +227,7 @@ export function ScreeningPanel({ screening, subject = "request" }: { screening: 
       ) : (
         <ul className="mt-4 space-y-3">
           {screening.flags.map((flag) => (
-            <li key={flag.rule} className={cx("rounded-md border px-4 py-3", flag.severity === "prohibited" ? "border-[#7A2E36] bg-danger-soft" : "border-[#6B5417] bg-warning-soft")}>
+            <li key={flag.rule} className={cx("rounded-md border px-4 py-3", flag.severity === "prohibited" ? "border-[#F3B9B2] bg-danger-soft" : "border-[#F2D08A] bg-warning-soft")}>
               <p className="flex flex-wrap items-center gap-2 font-bold">
                 {humanise(flag.rule)}
                 <StatusPill tone={flag.severity === "prohibited" ? "danger" : "warning"}>{flag.severity === "prohibited" ? "Prohibited pattern" : "Review"}</StatusPill>

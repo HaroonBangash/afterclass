@@ -49,15 +49,14 @@ assessed work, by any participant including partner organisations.
 
 ## Brand
 
-**Aurora theme** (owner decision, 12 December 2026 — replaces the original light palette).
-Night sky `#060D17`, raised surface `#0D1B29`, aurora green `#2EE694` (primary), aurora teal
-`#2FDDB5` (feature bands), emerald `#0B4A38`, ocean `#0E3F5E`, violet `#3B2C7A`, slate
-`#15293A`, pale mint text `#EAFFF6`. Space Grotesk headlines, Plus Jakarta Sans body. Flat
-surfaces with a soft aurora glow at the top of each page; no glass or heavy shadows, pills
-only for status, no fabricated testimonials or statistics.
+**Glass theme** (owner decision D-041, 12 December 2026 — a trial; replaced the dark Aurora
+theme D-040, which replaced the original palette). Pale mint canvas `#F2FAF4`, forest green
+primary `#11733A`, deep green bands `#0E4A2C`, spring green `#D4F4BF`, apricot `#FFE2CF`, sky
+`#D3EEF5`, sage `#E2F0E6`, deep forest text `#0D2B1D`. Frosted-glass surfaces and gentle motion
+on the web. Space Grotesk headlines, Plus Jakarta Sans body. No fabricated testimonials or
+statistics; pills only for status.
 
-The original brand palette (Electric Grape, Fresh Lime, Peach Pop, Daydream Blue, Warm
-Canvas, Midnight Ink, Soft Lavender) is recorded in the source documents and in git history.
+Earlier palettes are in git history and the source documents.
 
 ## Source documents
 

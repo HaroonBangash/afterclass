@@ -39,8 +39,8 @@ const TONE_CLASS: Record<StatusTone, string> = {
   neutral: "bg-lavender text-ink border-lavender",
   info: "bg-blue-soft text-info-ink border-blue",
   positive: "bg-lime-soft text-success-ink border-lime",
-  warning: "bg-warning-soft text-warning-ink border-[#6B5417]",
-  danger: "bg-danger-soft text-danger-ink border-[#7A2E36]",
+  warning: "bg-warning-soft text-warning-ink border-[#F2D08A]",
+  danger: "bg-danger-soft text-danger-ink border-[#F3B9B2]",
 };
 
 const TONE_MARK: Record<StatusTone, string> = { neutral: "○", info: "◆", positive: "✓", warning: "!", danger: "×" };
@@ -181,7 +181,7 @@ export function EmptyState({
 
 /* ── Data display ─────────────────────────────────────────────────────── */
 
-const AVATAR_BG = ["bg-lavender", "bg-lime", "bg-peach", "bg-blue", "bg-[#5A4A12]", "bg-[#1D4B5C]"];
+const AVATAR_BG = ["bg-lavender", "bg-lime", "bg-peach", "bg-blue", "bg-[#FFE9A8]", "bg-[#C9F2D8]"];
 
 export function Avatar({ name, hue = 0, size = "md" }: { name: string; hue?: number; size?: "sm" | "md" | "lg" }) {
   const dimension = size === "sm" ? "h-8 w-8 text-xs" : size === "lg" ? "h-16 w-16 text-xl" : "h-11 w-11 text-sm";

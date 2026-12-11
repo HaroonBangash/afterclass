@@ -17,7 +17,7 @@ export default function Earnings() {
         <Screen refreshing={query.refreshing} onRefresh={() => void query.refresh()}>
           <View style={styles.grid}>
             <Card accent="lime" outlined style={styles.stat}>
-              <Txt variant="caption" color="#EAFFF6">
+              <Txt variant="caption" color="#0D2B1D">
                 PAID OUT
               </Txt>
               <Txt variant="title">{money(summary.paidMinor)}</Txt>
