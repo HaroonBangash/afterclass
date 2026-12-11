@@ -7,9 +7,10 @@ import { z } from "zod";
 import { run, str, type ActionState } from "@/lib/actions";
 import { requestMeta } from "@/lib/session";
 
-const TOPICS = ["general", "students", "talent", "partners", "press", "safety", "privacy"] as const;
+const TOPICS = ["project", "general", "students", "talent", "partners", "press", "safety", "privacy"] as const;
 
 const TOPIC_LABEL: Record<(typeof TOPICS)[number], string> = {
+  project: "Project enquiry (AfterClass Solutions)",
   general: "General question",
   students: "Question from a student",
   talent: "Becoming an expert",

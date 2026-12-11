@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Chat, Sticker } from "@/components/brand/brand";
 import { ContactForm } from "@/components/marketing/contact-form";
 import { Wrap } from "@/components/marketing/parts";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-export default function ContactPage() {
+export default function ContactPage(props: PageProps<"/contact">) {
   return (
     <Wrap className="grid gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <div>
@@ -67,7 +68,9 @@ export default function ContactPage() {
       <div className="rounded-xl border-[1.5px] border-ink bg-white p-6 shadow-sticker sm:p-8 lg:self-start">
         <h2 className="text-2xl font-bold">Send us a message</h2>
         <p className="mb-6 mt-1.5 text-muted-ink">We use your details only to reply to you.</p>
-        <ContactForm action={sendContactMessage} />
+        <Suspense fallback={<ContactForm action={sendContactMessage} />}>
+          <ContactFormWithTopic searchParams={props.searchParams} />
+        </Suspense>
         <p className="mt-6 border-t border-line pt-5 text-sm text-muted-ink">
           We cannot help with completing assessed work, exams or anything else covered by our{" "}
           <Link href="/academic-integrity" className="link">
@@ -82,4 +85,10 @@ export default function ContactPage() {
       </div>
     </Wrap>
   );
+}
+
+/** `?topic=project` (from the Solutions page) preselects the topic. */
+async function ContactFormWithTopic({ searchParams }: { searchParams: PageProps<"/contact">["searchParams"] }) {
+  const topic = (await searchParams).topic;
+  return <ContactForm action={sendContactMessage} defaultTopic={typeof topic === "string" ? topic : undefined} />;
 }

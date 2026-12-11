@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PERMITTED_SUPPORT, PROHIBITED_SUPPORT, SUBJECT_CATEGORIES, calculateFees, DEFAULT_BUYER_FEE_BPS, DEFAULT_TALENT_FEE_BPS, formatMoney } from "@afterclass/core";
 import { Arrow, Books, Building, Chat, Idea, Laptop, Rosette, Smile, Spark, Sticker, Together } from "@/components/brand/brand";
+import { ParticleField } from "@/components/marketing/particle-field";
+import { ExampleArt } from "@/components/marketing/solution-visuals";
 import { ButtonLink } from "@/components/ui/primitives";
+import { SOLUTION_CATEGORIES } from "@/content/solutions";
 
 export const metadata: Metadata = {
   title: { absolute: "AfterClass — University is hard. Doing it alone shouldn't be your only option." },
@@ -27,8 +30,9 @@ export default function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organisationJsonLd) }} />
 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="bg-band text-white">
-        <div className="mx-auto grid max-w-content items-center gap-10 px-5 pb-16 pt-10 sm:px-8 sm:pt-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pb-24">
+      <section className="relative overflow-hidden bg-band text-white">
+        <ParticleField />
+        <div className="relative mx-auto grid max-w-content items-center gap-10 px-5 pb-16 pt-10 sm:px-8 sm:pt-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pb-24">
         <div>
           <Sticker color="lime" tilt={-3}>
             Student life is better together
@@ -56,7 +60,7 @@ export default function HomePage() {
         </div>
 
         {/* A collage of the four things you can do here. Decorative; the same content follows as text below. */}
-        <div aria-hidden className="relative mx-auto h-[22rem] w-full max-w-md sm:h-[26rem]">
+        <div aria-hidden data-tilt className="tilt relative mx-auto h-[22rem] w-full max-w-md sm:h-[26rem]">
           <div className="float-a absolute left-0 top-6 w-[58%] rounded-xl border-[1.5px] border-ink bg-peach p-5 text-ink shadow-sticker" style={{ ["--tilt" as string]: "-3deg" }}>
             <Chat className="h-20 w-auto" />
             <p className="mt-3 font-display text-lg font-bold leading-tight">Ask the room. Someone has been stuck there too.</p>
@@ -98,6 +102,35 @@ export default function HomePage() {
             )}
           </ul>
         </div>
+      </section>
+
+      {/* ── Beyond tutoring: AfterClass Solutions ──────────────────────────── */}
+      <section aria-labelledby="solutions" className="mx-auto max-w-content px-5 py-16 sm:px-8 sm:py-20">
+        <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="max-w-2xl">
+            <p className="eyebrow text-grape-deep">Beyond tutoring</p>
+            <h2 id="solutions" className="mt-3 text-[2rem] font-bold sm:text-[2.6rem]">
+              Learn it with an expert, or <span className="text-shimmer">get it built</span> end to end.
+            </h2>
+            <p className="mt-4 text-lg text-muted-ink">
+              The same verified specialists deliver complete projects for businesses and professionals: websites and SaaS, dashboards and data
+              pipelines, AI, cybersecurity, research analysis in Python and R, finance, project management and 3D.
+            </p>
+          </div>
+          <ButtonLink href="/solutions">Explore AfterClass Solutions</ButtonLink>
+        </div>
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 [perspective:1400px]">
+          {SOLUTION_CATEGORIES.slice(0, 6).map((category, index) => (
+            <li key={category.id}>
+              <Link href={`/solutions#explore`} data-tilt className={`tilt flex h-full flex-col rounded-xl border border-ink p-5 no-underline ${{ lime: "bg-lime", blue: "bg-blue", peach: "bg-peach", lavender: "bg-lavender" }[category.accent]}`}>
+                <ExampleArt visual={(["dashboard", "code", "shield", "chart", "flow", "cube"] as const)[index]!} />
+                <h3 className="mt-4 text-xl font-bold">{category.name}</h3>
+                <p className="mt-1.5">{category.tagline}</p>
+                <p className="mt-3 text-sm font-bold">{category.services.slice(0, 3).map((service) => service.name).join(" · ")}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* ── The ecosystem ───────────────────────────────────────────────── */}

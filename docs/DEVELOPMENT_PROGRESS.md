@@ -2,6 +2,13 @@
 
 Newest first. Keep entries short; link to the matrix and testing report for detail.
 
+## 12 December 2026 — AfterClass Solutions and 3D motion (D-042)
+
+- New `/solutions` page pitching end-to-end projects across seven practices, with a live particle-network hero, a rotating 3D orbit of practices, two opposing skills strips, an interactive service explorer with 3D card dealing, six animated example projects (clearly labelled illustrative), and a project process band.
+- Homepage: particle network behind the hero, 3D tilt on the hero collage, new "Beyond tutoring" section; "Solutions" in the navigation and footer; contact form gains a "Start a project" topic.
+- Pointer-driven 3D tilt added to the motion layer. All motion is off under reduced motion.
+- Verified: type-check, lint, browser journeys, responsive checks and axe scans (0 violations) including the new page.
+
 ## 12 December 2026 — Glass theme trial (D-041)
 
 - Replaced the dark Aurora theme with a light green glassmorphism theme at the owner's request; added motion to most website sections (scroll reveal, animated green bands, button sheen, card lift, pointer spotlight, floating hero cards, scrolling subjects strip), all switched off under reduced motion.

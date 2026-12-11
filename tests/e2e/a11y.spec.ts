@@ -20,6 +20,7 @@ const DESKTOP = { width: 1280, height: 800 };
 const PUBLIC_PAGES = [
   "/",
   "/explore",
+  "/solutions",
   "/services",
   "/community",
   "/how-it-works",

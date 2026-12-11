@@ -39,7 +39,7 @@ const TALENT_PAGES = [
   "/app/talent/profile",
 ];
 const PARTNER_PAGES = ["", "/requests", "/requests/new", "/learners", "/talent", "/bookings", "/messages", "/invoices", "/team", "/settings"];
-const MORE_PUBLIC_PAGES = ["/explore", "/services", "/how-it-works", "/pricing", "/partners", "/talent", "/students", "/community", "/faq", "/help", "/contact", "/terms", "/privacy", "/academic-integrity"];
+const MORE_PUBLIC_PAGES = ["/explore", "/solutions", "/services", "/how-it-works", "/pricing", "/partners", "/talent", "/students", "/community", "/faq", "/help", "/contact", "/terms", "/privacy", "/academic-integrity"];
 
 async function checkStructure(page: import("@playwright/test").Page, route: string) {
   const response = await page.goto(route);

@@ -6,6 +6,7 @@ import { getActor, homeFor } from "@/lib/session";
 
 const PRIMARY_NAV = [
   { href: "/explore", label: "Find an expert" },
+  { href: "/solutions", label: "Solutions" },
   { href: "/services", label: "Services" },
   { href: "/community", label: "Community" },
   { href: "/how-it-works", label: "How it works" },
@@ -86,6 +87,7 @@ const FOOTER_GROUPS = [
     title: "Explore",
     links: [
       { href: "/explore", label: "Find an expert" },
+      { href: "/solutions", label: "AfterClass Solutions" },
       { href: "/services", label: "Explore services" },
       { href: "/community", label: "Community" },
       { href: "/resources", label: "Learning resources" },

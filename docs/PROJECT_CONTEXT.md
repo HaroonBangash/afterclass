@@ -23,6 +23,15 @@ assessed work, by any participant including partner organisations.
 | Partners (organisation workspace, learners, team) | Built |
 | Learn, Careers, Student Life, Plus | Later; the data model and navigation leave room for them |
 
+### AfterClass Solutions (D-042)
+
+Beyond learning support, the same verified specialists deliver end-to-end projects for
+businesses, organisations, startups and professionals: websites and SaaS, dashboards and data
+engineering, machine learning and AI, cybersecurity, research analysis in Python and R,
+accounting and financial modelling, strategy and project management, and 3D and design.
+Projects are enquiries today (contact form); the marketplace does not yet handle project
+quotes, milestones or payments. Student assessed work is never in scope.
+
 ## Participants
 
 - **Students** — post learning requests, compare proposals, book, pay, learn, review; take part in the community. Every member account has the student capability.

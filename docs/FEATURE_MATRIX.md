@@ -76,6 +76,15 @@ Status vocabulary:
 | Support tickets, public contact form | Tested | Implemented | Implemented |
 | Real-time transport (WebSocket/SSE) | Deferred | — | — |
 
+## AfterClass Solutions (D-042)
+
+| Feature | Status |
+|---|---|
+| `/solutions` sales page: seven practices, service explorer, example projects (labelled illustrative), process, calls to action | Implemented; covered by layout and accessibility tests |
+| Project enquiries | Implemented through the contact form ("Start a project") |
+| Project marketplace: quotes, milestones, contracts, project payments, team assembly | Not built — needs a product decision and, for payments, the payment provider (D-009) |
+| Real case studies / portfolio | Deferred until there is consented client work |
+
 ## Partner organisations
 
 | Feature | Service | Web | Mobile |

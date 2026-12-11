@@ -4,6 +4,7 @@ import { ActionForm, Field, Select, SubmitButton, TextArea } from "@/components/
 import type { FormAction } from "@/lib/action-state";
 
 const TOPICS = [
+  { value: "project", label: "Start a project (AfterClass Solutions)" },
   { value: "general", label: "General question" },
   { value: "students", label: "I am a student" },
   { value: "talent", label: "Becoming an expert" },

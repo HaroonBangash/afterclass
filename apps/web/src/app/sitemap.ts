@@ -7,6 +7,7 @@ import { HELP_ARTICLES } from "@/content/help";
 const STATIC_ROUTES: Array<{ path: string; priority: number; changeFrequency: "daily" | "weekly" | "monthly" }> = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
   { path: "/explore", priority: 0.9, changeFrequency: "daily" },
+  { path: "/solutions", priority: 0.9, changeFrequency: "monthly" },
   { path: "/services", priority: 0.8, changeFrequency: "daily" },
   { path: "/community", priority: 0.8, changeFrequency: "weekly" },
   { path: "/how-it-works", priority: 0.8, changeFrequency: "monthly" },

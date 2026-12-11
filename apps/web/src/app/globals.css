@@ -599,12 +599,242 @@ section.bg-white:not([class*="rounded"]) {
   to { background-size: 100% 0.32em; }
 }
 
+/* ── 3D and Solutions motion (D-042) ─────────────────────────────────── */
+
+/* Pointer-driven 3D tilt: components/motion.tsx sets --rx/--ry on [data-tilt]. */
+.tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+  transform-style: preserve-3d;
+  transition: transform 260ms var(--ease-brand), box-shadow 260ms var(--ease-brand);
+  will-change: transform;
+}
+.tilt:hover {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 30px 50px -26px rgb(17 115 58 / 0.55);
+}
+.tilt > * {
+  transform: translateZ(18px);
+}
+
+/* Cards dealt in with a small 3D flip when the service explorer changes category. */
+.deal-in {
+  animation: deal-in 560ms var(--ease-brand) both;
+}
+@keyframes deal-in {
+  from { opacity: 0; transform: perspective(1000px) rotateX(-24deg) translateY(26px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Rotating 3D orbit of categories. */
+.orbit-stage {
+  position: relative;
+  height: 25rem;
+  perspective: 1300px;
+  display: grid;
+  place-items: center;
+}
+.orbit-core {
+  position: absolute;
+  width: 8.5rem;
+  height: 8.5rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: #0d2b1d;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #d4f4bf 55%, #7ed957);
+  box-shadow: 0 0 60px 10px rgb(126 217 87 / 0.45), inset 0 -8px 20px rgb(17 115 58 / 0.3);
+  animation: core-pulse 4.5s ease-in-out infinite;
+}
+.orbit-ring {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  transform-style: preserve-3d;
+  animation: orbit-spin 30s linear infinite;
+}
+.orbit-stage:hover .orbit-ring {
+  animation-play-state: paused;
+}
+.orbit-item {
+  position: absolute;
+  transform-style: preserve-3d;
+  transform: rotateY(var(--angle)) translateZ(clamp(8.5rem, 24vw, 15.5rem));
+}
+.orbit-tile {
+  width: 7.25rem;
+  margin-left: -3.625rem;
+  margin-top: -2.75rem;
+  padding: 0.75rem 0.6rem;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: #0d2b1d;
+  background: rgb(255 255 255 / 0.8);
+  border: 1px solid rgb(255 255 255 / 0.95);
+  box-shadow: inset 0 1px 0 #fff, 0 14px 30px -14px rgb(0 0 0 / 0.5);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  /* Counter-rotate so each tile keeps facing the viewer while the ring turns. */
+  animation: orbit-face 30s linear infinite;
+}
+@keyframes orbit-spin {
+  from { transform: rotateX(-20deg) rotateY(0deg); }
+  to { transform: rotateX(-20deg) rotateY(360deg); }
+}
+@keyframes orbit-face {
+  from { transform: rotateY(calc(-1 * var(--angle))) ; }
+  to { transform: rotateY(calc(-1 * var(--angle) - 360deg)); }
+}
+@keyframes core-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+/* Example-project illustrations. */
+.art {
+  position: relative;
+  border-radius: 12px;
+  padding: 0.9rem;
+  min-height: 8.5rem;
+  background: linear-gradient(145deg, rgb(255 255 255 / 0.9), rgb(226 240 230 / 0.9));
+  border: 1px solid rgb(255 255 255 / 0.95);
+  box-shadow: inset 0 1px 0 #fff;
+  overflow: hidden;
+}
+.art-kpi {
+  flex: 1;
+  height: 1.6rem;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #d4f4bf, #d3eef5);
+  animation: kpi-glow 3s ease-in-out infinite;
+}
+.art-bar {
+  flex: 1;
+  height: var(--h);
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, #34c76f, #11733a);
+  transform-origin: bottom;
+  animation: bar-grow 2.8s var(--ease-brand) infinite alternate;
+}
+.art-code {
+  background: linear-gradient(145deg, #0e4a2c, #0b3d24);
+}
+.art-line {
+  display: block;
+  height: 0.55rem;
+  margin-top: 0.5rem;
+  width: var(--w);
+  border-radius: 4px;
+  background: linear-gradient(90deg, #b9f5cc, #d3eef5);
+  transform-origin: left;
+  animation: type-line 3.6s steps(14, end) infinite;
+}
+.art-shield {
+  display: grid;
+  place-items: center;
+}
+.art-ping {
+  position: absolute;
+  width: 6rem;
+  height: 6rem;
+  border-radius: 999px;
+  border: 2px solid #34c76f;
+  animation: ping 2.4s ease-out infinite;
+}
+.art-tick {
+  stroke-dasharray: 60;
+  animation: draw 2.4s var(--ease-brand) infinite;
+}
+.art-trace {
+  stroke-dasharray: 260;
+  animation: draw-long 3.2s var(--ease-brand) infinite;
+}
+.art-dot {
+  animation: dot-pop 3.2s var(--ease-brand) infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.art-cube-stage {
+  display: grid;
+  place-items: center;
+  perspective: 600px;
+}
+.art-cube {
+  position: relative;
+  width: 4.5rem;
+  height: 4.5rem;
+  transform-style: preserve-3d;
+  animation: cube-spin 9s linear infinite;
+}
+.art-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  border: 1.5px solid rgb(13 43 29 / 0.5);
+  background: rgb(212 244 191 / 0.85);
+}
+.art-front { transform: translateZ(2.25rem); background: rgb(52 199 111 / 0.85); }
+.art-back { transform: rotateY(180deg) translateZ(2.25rem); }
+.art-right { transform: rotateY(90deg) translateZ(2.25rem); background: rgb(211 238 245 / 0.9); }
+.art-left { transform: rotateY(-90deg) translateZ(2.25rem); background: rgb(255 226 207 / 0.9); }
+.art-top { transform: rotateX(90deg) translateZ(2.25rem); background: rgb(255 255 255 / 0.9); }
+.art-bottom { transform: rotateX(-90deg) translateZ(2.25rem); }
+.art-flow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.art-node {
+  border-radius: 10px;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: #ffffff;
+  border: 1.5px solid rgb(13 43 29 / 0.3);
+  animation: node-pulse 2.4s ease-in-out infinite;
+}
+.art-link {
+  width: 1.4rem;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #34c76f, #11733a);
+  animation: link-flow 2.4s ease-in-out infinite;
+  transform-origin: left;
+}
+@keyframes kpi-glow { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+@keyframes bar-grow { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
+@keyframes type-line { 0% { transform: scaleX(0); } 45%, 100% { transform: scaleX(1); } }
+@keyframes ping { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(1.5); opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 60; } 50%, to { stroke-dashoffset: 0; } }
+@keyframes draw-long { from { stroke-dashoffset: 260; } 60%, to { stroke-dashoffset: 0; } }
+@keyframes dot-pop { 0%, 20% { transform: scale(0); } 35%, 100% { transform: scale(1); } }
+@keyframes cube-spin { from { transform: rotateX(-22deg) rotateY(0deg); } to { transform: rotateX(-22deg) rotateY(360deg); } }
+@keyframes node-pulse { 0%, 100% { transform: translateY(0); box-shadow: none; } 50% { transform: translateY(-4px); box-shadow: 0 8px 18px -8px rgb(17 115 58 / 0.6); } }
+@keyframes link-flow { 0% { transform: scaleX(0.2); } 50%, 100% { transform: scaleX(1); } }
+
+/* Reverse marquee for the second row of the skills wall. */
+.marquee-track.reverse {
+  animation-direction: reverse;
+  animation-duration: 60s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bg-band,
   .text-shimmer,
   .float-a,
   .float-b,
-  .marquee-track {
+  .marquee-track,
+  .deal-in,
+  .orbit-core,
+  .orbit-ring,
+  .orbit-tile,
+  .art *,
+  .art-cube {
     animation: none !important;
+  }
+  .tilt {
+    transform: none !important;
   }
 }
