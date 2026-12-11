@@ -556,8 +556,9 @@ const OPPORTUNITY_SELECT = `SELECT r.id, CASE WHEN r.org_id IS NULL THEN 'studen
 const OPPORTUNITY_ELIGIBLE = `r.state = 'open' AND (r.expires_at IS NULL OR r.expires_at > now())
     AND r.buyer_id <> $1
     AND (r.direct_talent_id IS NULL OR r.direct_talent_id = $1)
-    AND (r.org_id IS NULL OR NOT EXISTS (SELECT 1 FROM memberships m WHERE m.org_id = r.org_id AND m.account_id = $1 AND m.status = 'active'))
-    AND EXISTS (SELECT 1 FROM talent_skills k WHERE k.talent_id = $1 AND k.subject_id = r.subject_id AND k.verified)`;
+    AND (r.org_id IS NULL OR NOT EXISTS (SELECT 1 FROM memberships m WHERE m.org_id = r.org_id AND m.account_id = $1 AND m.status = 'active'))`;
+// D-044: every verified expert sees every open request, whatever the subject. Proposals are still
+// reviewed by a moderator, and buyers see which of an expert's skills are verified.
 
 export async function listOpportunities(
   actor: Actor,

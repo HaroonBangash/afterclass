@@ -100,8 +100,8 @@ describe("mobile authentication (bearer tokens)", () => {
     expect(login.body.data.token).toMatch(/^[A-Za-z0-9_-]{40,}$/);
     expect(login.headers.get("set-cookie")).toBeNull();
     const session = await call("/auth/session", { token: login.body.data.token });
-    expect(session.body.data).toMatchObject({ email, emailVerified: true, isStudent: true, kind: "member" });
-    expect(session.body.data.workspaces).toEqual([{ workspace: { kind: "student" }, label: "Student", path: "/app/student", status: "active" }]);
+    expect(session.body.data).toMatchObject({ email, emailVerified: true, isStudent: true, kind: "member", accountType: "client" });
+    expect(session.body.data.workspaces).toEqual([{ workspace: { kind: "student" }, label: "Client", path: "/app/student", status: "active" }]);
     // The stored token is a hash, so a database read cannot be replayed as a login.
     expect(await q("SELECT 1 FROM auth_sessions WHERE token_hash = $1", [login.body.data.token])).toHaveLength(0);
 

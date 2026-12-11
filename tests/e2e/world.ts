@@ -100,14 +100,20 @@ export async function statusOf(who: { api: APIRequestContext; headers: Record<st
 export async function submitSignIn(page: Page, email: string, leftLogin: (url: URL) => boolean = (url) => !url.pathname.startsWith("/login")): Promise<void> {
   for (let attempt = 0; attempt < 4; attempt += 1) {
     try {
-      await page.goto("/login");
+      // D-044: alternate between the client and the expert door; the wrong one says so at once.
+      await page.goto(attempt % 2 === 0 ? "/login?as=client" : "/login?as=expert");
       // An earlier attempt may have completed late: signed-in visitors are redirected away from /login.
       if (leftLogin(new URL(page.url()))) return;
       await page.getByLabel("Email address").fill(email, { timeout: 10_000 });
       await page.getByLabel("Password").fill(PASSWORD, { timeout: 10_000 });
-      await page.getByRole("button", { name: "Sign in" }).click({ timeout: 10_000 });
-      await page.waitForURL(leftLogin, { timeout: 20_000 });
-      return;
+      await page.getByRole("button", { name: /^Sign in/ }).click({ timeout: 10_000 });
+      const outcome = await Promise.race([
+        page.waitForURL(leftLogin, { timeout: 20_000 }).then(() => "in" as const, () => "timeout" as const),
+        page.getByText(/This is an (expert|client) account/).waitFor({ timeout: 20_000 }).then(() => "wrong-door" as const, () => "timeout" as const),
+      ]);
+      if (outcome === "in") return;
+      if (outcome === "timeout") throw new Error("sign-in did not finish");
+      continue;
     } catch (error) {
       if (leftLogin(new URL(page.url()))) return;
       if (attempt === 3) throw error;

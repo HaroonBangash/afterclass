@@ -34,9 +34,11 @@ export async function AppShell({ children }: { children: ReactNode }) {
   ]);
 
   const workspaces: ShellWorkspace[] = [];
-  if (actor.isStudent) workspaces.push({ key: "student", label: "Student", path: "/app/student", note: null });
-  if (actor.talentStatus) workspaces.push({ key: "talent", label: "Talent", path: "/app/talent", note: TALENT_NOTE[actor.talentStatus] ?? null });
-  for (const membership of actor.memberships) {
+  // D-044: a client account sees the client workspace (and any organisations it belongs to);
+  // an expert account sees only the expert workspace. There is no switching between the two.
+  if (actor.accountType === "client" && actor.isStudent) workspaces.push({ key: "student", label: "Client", path: "/app/student", note: null });
+  if (actor.accountType === "expert" && actor.talentStatus) workspaces.push({ key: "talent", label: "Expert", path: "/app/talent", note: TALENT_NOTE[actor.talentStatus] ?? null });
+  for (const membership of actor.accountType === "client" ? actor.memberships : []) {
     workspaces.push({
       key: `partner:${membership.orgId}`,
       label: membership.orgName,
@@ -53,7 +55,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
       rememberedWorkspace={remembered || null}
       unreadNotifications={unreadNotifications}
       unreadMessages={unreadMessages}
-      canStartTalent={actor.talentStatus === null}
+      accountType={actor.accountType === "expert" ? "expert" : "client"}
     >
       {actor.status === "suspended" ? (
         <Notice tone="danger" title="Your account is suspended" className="mb-6">

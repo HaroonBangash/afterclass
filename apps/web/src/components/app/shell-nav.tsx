@@ -23,7 +23,7 @@ export interface ShellProps {
   rememberedWorkspace: WorkspaceKey | null;
   unreadNotifications: number;
   unreadMessages: number;
-  canStartTalent: boolean;
+  accountType: "client" | "expert";
   children: ReactNode;
 }
 
@@ -64,7 +64,7 @@ function Count({ value, label }: { value: number; label: string }) {
   );
 }
 
-export function ShellNav({ displayName, workspaces, rememberedWorkspace, unreadNotifications, unreadMessages, canStartTalent, children }: ShellProps) {
+export function ShellNav({ displayName, workspaces, rememberedWorkspace, unreadNotifications, unreadMessages, accountType, children }: ShellProps) {
   const pathname = usePathname();
   const fromPath = workspaceFromPath(pathname);
   const known = (key: WorkspaceKey | null) => (key && workspaces.some((w) => w.key === key) ? key : null);
@@ -93,7 +93,7 @@ export function ShellNav({ displayName, workspaces, rememberedWorkspace, unreadN
           <div className="px-2 py-2">
             <Logo href="/app" />
           </div>
-          <WorkspaceSwitcher workspaces={workspaces} current={current} canStartTalent={canStartTalent} />
+          <WorkspaceSwitcher workspaces={workspaces} current={current} accountType={accountType} />
           <nav aria-label={`${currentWorkspace?.label ?? "Workspace"} navigation`} className="mt-3 space-y-1">
             {items.map((item) => (
               <Link key={item.href} href={item.href} aria-current={isActive(item, pathname) ? "page" : undefined} className={linkClass(item)}>
@@ -150,7 +150,7 @@ export function ShellNav({ displayName, workspaces, rememberedWorkspace, unreadN
               <span className="sr-only">Menu</span>
             </summary>
             <div className="absolute right-0 top-[calc(100%+0.5rem)] max-h-[75dvh] w-72 overflow-y-auto rounded-lg border-[1.5px] border-ink bg-white p-2 shadow-sticker">
-              <WorkspaceSwitcher workspaces={workspaces} current={current} canStartTalent={canStartTalent} compact />
+              <WorkspaceSwitcher workspaces={workspaces} current={current} accountType={accountType} compact />
               <nav aria-label="All pages" className="mt-2 space-y-1 border-t border-line pt-2">
                 {items.map((item) => (
                   <Link key={item.href} href={item.href} className={linkClass(item)}>
@@ -212,12 +212,12 @@ export function ShellNav({ displayName, workspaces, rememberedWorkspace, unreadN
   );
 }
 
-function WorkspaceSwitcher({ workspaces, current, canStartTalent, compact }: { workspaces: ShellWorkspace[]; current: WorkspaceKey; canStartTalent: boolean; compact?: boolean }) {
+function WorkspaceSwitcher({ workspaces, current, accountType, compact }: { workspaces: ShellWorkspace[]; current: WorkspaceKey; accountType: "client" | "expert"; compact?: boolean }) {
   const hasPartner = workspaces.some((w) => w.key.startsWith("partner:"));
   return (
     <nav aria-label="Workspace" className={cx(!compact && "mt-3")}>
       <p aria-hidden className="px-3 pb-1 text-xs font-bold uppercase tracking-wider text-muted-ink">
-        Workspace
+        {accountType === "expert" ? "Expert account" : "Client account"}
       </p>
       <ul className="space-y-1">
         {workspaces.map((workspace) => {
@@ -243,12 +243,7 @@ function WorkspaceSwitcher({ workspaces, current, canStartTalent, compact }: { w
         })}
       </ul>
       <div className="mt-1.5 space-y-0.5 px-3 text-sm">
-        {canStartTalent ? (
-          <Link href="/app/talent/profile" className="link block py-1 no-underline hover:underline">
-            + Become an expert
-          </Link>
-        ) : null}
-        {!hasPartner ? (
+        {accountType === "client" && !hasPartner ? (
           <Link href="/app/partner/apply" className="link block py-1 no-underline hover:underline">
             + Register an organisation
           </Link>

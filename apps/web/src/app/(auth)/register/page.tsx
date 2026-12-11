@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default async function RegisterPage({ searchParams }: PageProps<"/register">) {
   const query = await searchParams;
   const as = param(query.as);
-  const intent = as === "talent" || as === "partner" ? as : "student";
+  const intent = as === "talent" || as === "expert" ? "talent" : as === "partner" ? "partner" : "student";
 
   return (
     <>

@@ -323,13 +323,15 @@ describe("competing proposals (MKT-04, MKT-05, FLOW-01)", () => {
     expect(await q("SELECT 1 FROM proposals WHERE request_id = $1", [requestId])).toHaveLength(0);
   });
 
-  it("a specialist cannot propose outside their verified skills, on their own request, or to their own organisation", async () => {
+  it("every verified expert can propose on any subject (D-044); a proposal still waits for a moderator", async () => {
     const pythonOnly = await createApprovedTalent(staff.verifier, { skills: ["python"] });
     const student = await createMember();
     const statsRequest = await openRequest(student, staff.moderator, { subjectSlug: "statistics" });
-    await expectAppError(requests.submitProposal(pythonOnly.actor, statsRequest, PROPOSAL_INPUT), "NOT_FOUND");
-    const ownRequest = await openRequest(pythonOnly, staff.moderator, { subjectSlug: "python" });
-    await expectAppError(requests.submitProposal(pythonOnly.actor, ownRequest, PROPOSAL_INPUT), "NOT_FOUND");
+    expect((await requests.listOpportunities(pythonOnly.actor)).some((o) => o.id === statsRequest)).toBe(true);
+    const proposal = await requests.submitProposal(pythonOnly.actor, statsRequest, PROPOSAL_INPUT);
+    expect(proposal.id).toBeTruthy();
+    const [row] = await q<{ moderation_state: string }>("SELECT moderation_state FROM proposals WHERE id = $1", [proposal.id]);
+    expect(row!.moderation_state).not.toBe("approved");
   });
 
   it("selecting a proposal creates exactly one booking, freezes price and scope, and awards the request", async () => {

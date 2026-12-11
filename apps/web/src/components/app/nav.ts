@@ -38,7 +38,7 @@ export function navFor(workspace: WorkspaceKey): NavItem[] {
     return [
       { href: "/app/student", label: "Home", tab: "Home", icon: "home", exact: true },
       { href: "/app/student/experts", label: "Find experts", tab: "Explore", icon: "search" },
-      { href: "/app/projects", label: "Project board", icon: "briefcase" },
+      { href: "/app/projects", label: "Post a project", icon: "briefcase" },
       { href: "/app/student/requests", label: "My requests", icon: "list" },
       { href: "/app/student/bookings", label: "Bookings", icon: "calendar" },
       { href: "/app/community", label: "Community", tab: "Community", icon: "people" },
@@ -52,7 +52,6 @@ export function navFor(workspace: WorkspaceKey): NavItem[] {
     return [
       { href: "/app/talent", label: "Dashboard", tab: "Dashboard", icon: "home", exact: true },
       { href: "/app/talent/opportunities", label: "Opportunities", tab: "Opportunities", icon: "spark" },
-      { href: "/app/projects", label: "Project board", icon: "search" },
       { href: "/app/talent/proposals", label: "My proposals", icon: "list" },
       { href: "/app/talent/bookings", label: "Bookings", tab: "Bookings", icon: "calendar" },
       { href: "/app/talent/messages", label: "Messages", tab: "Inbox", icon: "inbox" },

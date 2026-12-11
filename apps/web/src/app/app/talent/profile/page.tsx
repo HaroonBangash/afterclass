@@ -39,7 +39,7 @@ export default async function TalentProfilePage({ searchParams }: PageProps<"/ap
             <ol className="list-decimal space-y-2 pl-5">
               <li>Start an application and build your profile: skills, qualifications, experience and rate.</li>
               <li>Submit it with evidence. A person on our verification team checks it; evidence stays private.</li>
-              <li>Once verified, you see learning requests that match your verified skills and can send proposals. Sending them is free.</li>
+              <li>Once verified, you see every client post and learning request, and can message clients and send proposals. Sending them is free.</li>
               <li>You keep your price less a 20% commission, paid after the buyer confirms each session.</li>
             </ol>
             <p className="text-sm text-muted-ink">Starting an application does not make you verified, and we cannot promise approval, work or earnings.</p>

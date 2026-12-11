@@ -82,20 +82,19 @@ export default async function SettingsProfilePage() {
             </div>
           </Card>
           <Card tone="lavender">
-            <h2 className="font-display font-bold">One account, more than one role</h2>
-            <p className="mt-1 text-sm">You can learn, teach and work with an organisation from the same account. Switch workspace from the menu.</p>
-            <div className="mt-3 flex flex-col gap-1 text-sm">
-              {actor.talentStatus === null ? (
-                <a href="/app/talent/profile" className="link">
-                  Become an expert
-                </a>
-              ) : null}
-              {actor.memberships.length === 0 ? (
+            <h2 className="font-display font-bold">{actor.accountType === "expert" ? "Expert account" : "Client account"}</h2>
+            <p className="mt-1 text-sm">
+              {actor.accountType === "expert"
+                ? "This account offers your services. To hire experts yourself, create a separate client account with another email address."
+                : "This account hires experts and posts projects. To offer your own services, create a separate expert account with another email address."}
+            </p>
+            {actor.accountType === "client" && actor.memberships.length === 0 ? (
+              <div className="mt-3 text-sm">
                 <Link href="/app/partner/apply" className="link">
                   Register an organisation
                 </Link>
-              ) : null}
-            </div>
+              </div>
+            ) : null}
           </Card>
         </aside>
       </div>

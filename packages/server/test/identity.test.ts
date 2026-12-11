@@ -4,6 +4,7 @@ import { requireStaff } from "../src/context";
 import { totpCode, verifyPassword } from "../src/crypto";
 import { q } from "../src/db";
 import * as identity from "../src/modules/identity";
+import * as projects from "../src/modules/projects";
 import * as requests from "../src/modules/requests";
 import * as talent from "../src/modules/talent";
 import {
@@ -137,28 +138,43 @@ describe("student registration and authentication", () => {
   });
 });
 
-describe("multiple approved roles on one account", () => {
-  it("a student can also become a verified specialist, keeping one account and one login", async () => {
+describe("client and expert accounts are separate (D-044)", () => {
+  it("an expert account works but cannot hire, and has no client workspace", async () => {
     const verifier = await createStaff(["verifier"]);
-    const person = await createApprovedTalent(verifier, { skills: ["python"] });
-    expect(person.actor.isStudent).toBe(true);
-    expect(person.actor.talentStatus).toBe("approved");
-    const roles = await q<{ role: string; status: string }>("SELECT role, status FROM account_roles WHERE account_id = $1 ORDER BY role", [person.actor.accountId]);
-    expect(roles).toEqual([
-      { role: "student", status: "approved" },
-      { role: "talent", status: "approved" },
-    ]);
-    // The same person can still buy tutoring as a student.
-    const created = await requests.createRequest(person.actor, { ...REQUEST_INPUT, subjectSlug: "accounting" }, { submit: true });
-    expect(created.state).toBe("submitted");
+    const expert = await createApprovedTalent(verifier, { skills: ["python"] });
+    expect(expert.actor.accountType).toBe("expert");
+    expect(expert.actor.isStudent).toBe(false);
+    expect(expert.actor.talentStatus).toBe("approved");
+    const roles = await q<{ role: string; status: string }>("SELECT role, status FROM account_roles WHERE account_id = $1 ORDER BY role", [expert.actor.accountId]);
+    expect(roles).toEqual([{ role: "talent", status: "approved" }]);
+    await expectAppError(requests.createRequest(expert.actor, { ...REQUEST_INPUT, subjectSlug: "accounting" }, { submit: true }), "FORBIDDEN");
+    await expectAppError(projects.createProjectPost(expert.actor, { body: "Looking for someone to build a dashboard for my shop data." }), "FORBIDDEN");
   });
 
-  it("a student who starts a talent application is pending, not approved, and sees no opportunities", async () => {
-    const student = await createMember();
-    await talent.startTalentApplication(student.actor);
-    const updated = await refresh(student);
-    expect(updated.actor.talentStatus).toBe("draft");
-    await expectAppError(requests.listOpportunities(updated.actor), "FORBIDDEN");
+  it("a client account hires but cannot turn into an expert account", async () => {
+    const client = await createMember();
+    expect(client.actor.accountType).toBe("client");
+    await expectAppError(talent.startTalentApplication(client.actor), "FORBIDDEN");
+    expect((await refresh(client)).actor.talentStatus).toBeNull();
+  });
+
+  it("an expert who has just registered is pending, not approved, and sees no opportunities", async () => {
+    const expert = await createMember({ intent: "talent" });
+    expect(expert.actor.accountType).toBe("expert");
+    expect(expert.actor.talentStatus).toBe("draft");
+    await expectAppError(requests.listOpportunities(expert.actor), "FORBIDDEN");
+  });
+
+  it("sign-in through the wrong door is refused with a pointer to the right one, and only after the right password", async () => {
+    const client = await createMember();
+    await expectAppError(identity.login({ email: client.email, password: PASSWORD, client: "web", as: "expert" }, meta()), "CONFLICT");
+    await expectAppError(identity.login({ email: client.email, password: "not-the-password-at-all", client: "web", as: "expert" }, meta()), "UNAUTHENTICATED");
+    const grant = await identity.login({ email: client.email, password: PASSWORD, client: "web", as: "client" }, meta());
+    expect(grant.token).toBeTruthy();
+    const expert = await createMember({ intent: "talent" });
+    await expectAppError(identity.login({ email: expert.email, password: PASSWORD, client: "web", as: "client" }, meta()), "CONFLICT");
+    // Without a chosen door (the mobile app), sign-in works for both.
+    expect((await identity.login({ email: expert.email, password: PASSWORD, client: "mobile" }, meta())).token).toBeTruthy();
   });
 });
 

@@ -23,6 +23,7 @@ root) are source material: **never edit or overwrite them**.
 - **Humans decide.** Automation and "assist" features may suggest and summarise. They must
   not approve payouts, suspend users, resolve disputes or authorise high-risk services.
 - **Verification is earned.** Registration never marks anyone verified.
+- **Client and expert accounts are separate** (D-044): an account hires or works, never both; check `actor.accountType`.
 - **Adults only (18+).** Legal pages are draft templates and are labelled as such.
 - **No fake social proof.** No invented testimonials, statistics, logos or reviews.
 - **Synthetic data only.** No real personal data or secrets in the repository.

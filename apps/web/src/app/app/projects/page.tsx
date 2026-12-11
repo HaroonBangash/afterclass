@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { projects } from "@afterclass/server";
 import { EmptyState, Notice, PageHeader, TabLinks } from "@/components/ui/primitives";
 import { ProjectComposer } from "@/features/projects/composer";
@@ -15,6 +16,8 @@ export const metadata: Metadata = { title: "Project board" };
  */
 export default async function ProjectBoardPage({ searchParams }: PageProps<"/app/projects">) {
   const actor = await requireMember();
+  // Experts find client posts under Opportunities (D-044); this page is where clients post.
+  if (actor.accountType === "expert") redirect("/app/talent/opportunities");
   const query = await searchParams;
   const view = param(query.view) === "mine" ? "mine" : "board";
   const area = PROJECT_AREAS.some((option) => option.value === param(query.area)) ? param(query.area) : undefined;

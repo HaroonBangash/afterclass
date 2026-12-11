@@ -338,14 +338,16 @@ test.describe("keyboard", () => {
   });
 
   test("the workspace switcher is reachable and operable from the keyboard", async ({ page }) => {
-    await signIn(page, demo("maya"));
-    await page.goto("/app/talent");
+    // A client who belongs to an organisation moves between their own and the organisation's workspace (D-044).
+    await signIn(page, demo("olivia"));
+    await page.goto("/app/student");
     const switcher = page.getByRole("navigation", { name: "Workspace", exact: true }).first();
     await expect(switcher).toBeVisible();
-    const student = switcher.getByRole("link", { name: /Student/ }).first();
-    await student.focus();
-    await expect(student).toBeFocused();
+    await expect(switcher.getByText("Client account")).toBeVisible();
+    const organisation = switcher.getByRole("link", { name: /Northfield/ }).first();
+    await organisation.focus();
+    await expect(organisation).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/app\/student/);
+    await expect(page).toHaveURL(/\/app\/partner\//);
   });
 });

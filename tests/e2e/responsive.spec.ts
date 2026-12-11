@@ -151,7 +151,7 @@ test.describe("student workspace", () => {
       for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
     } else {
       await expect(tabs).toBeHidden();
-      await expect(page.getByRole("navigation", { name: "Student navigation" })).toBeVisible();
+      await expect(page.getByRole("navigation", { name: "Client navigation" })).toBeVisible();
     }
   });
 });

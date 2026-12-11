@@ -22,7 +22,7 @@ const listingTitle = `Reading statistical output with confidence ${run}`;
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(240_000);
   // Registers as an ordinary member, then chooses to become a specialist from inside the app.
-  applicant = await newMember(applicantName);
+  applicant = await newMember(applicantName, "talent"); // experts sign up as experts (D-044)
   const a = await memberPage(browser, applicant.email);
   const v = await staffContext(browser, "verifier");
   const m = await staffContext(browser, "moderator");
@@ -38,7 +38,9 @@ test.afterAll(async () => {
 
 test("a member applies: profile, evidence document, declarations — and is not verified by applying", async () => {
   await page.goto("/app/talent/profile");
-  await page.getByRole("button", { name: "Start your application" }).click();
+  // An expert account already has a draft profile; older flows showed a start button first.
+  const start = page.getByRole("button", { name: "Start your application" });
+  if (await start.isVisible().catch(() => false)) await start.click();
   await expect(page.getByRole("heading", { level: 1, name: "Profile & verification" })).toBeVisible();
   // Nothing can be submitted until the profile is complete.
   await expect(page.getByText("Complete your profile first")).toBeVisible();
@@ -85,7 +87,7 @@ test("a member applies: profile, evidence document, declarations — and is not 
   await expect(page.getByText("Application submitted")).toBeVisible();
 
   // Applying is not verification: no opportunities, no proposals, not in search.
-  await page.goto("/app/talent/opportunities");
+  await page.goto("/app/talent/opportunities?tab=requests");
   await expect(page.getByText(/open once you are verified/)).toBeVisible();
   const student = await newMember("Peri Buyer");
   const requestId = await approvedRequest(student, `Pending specialists cannot propose ${run}`);
@@ -163,7 +165,7 @@ test("another applicant is rejected with a reason they can read, and stays unabl
   await rejectedPage.goto("/app/talent/profile");
   await expect(rejectedPage.getByText("Note from our verification team")).toBeVisible();
   await expect(rejectedPage.getByRole("main")).toContainText("We could not confirm a completed qualification");
-  await rejectedPage.goto("/app/talent/opportunities");
+  await rejectedPage.goto("/app/talent/opportunities?tab=requests");
   await expect(rejectedPage.getByText(/open once you are verified/)).toBeVisible();
   const overview = await call<{ status?: string; talentStatus?: string }>(rejected, "get", "/auth/session");
   expect(JSON.stringify(overview)).toContain("rejected");
@@ -222,7 +224,7 @@ test("the specialist proposes through the opportunity page; a moderator approves
   const title = `Interpret regression output for my methods module ${run}`;
   const requestId = await approvedRequest(buyer, title);
 
-  await page.goto("/app/talent/opportunities");
+  await page.goto("/app/talent/opportunities?tab=requests");
   await page.getByRole("link", { name: title }).first().click();
   await expect(page.getByRole("heading", { name: "Send a proposal" })).toBeVisible();
 

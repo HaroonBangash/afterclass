@@ -38,6 +38,11 @@ export interface Actor {
   adult: boolean;
   timezone: string;
   isStudent: boolean;
+  /**
+   * D-044: every member account is either a client (hires: requests, project posts, organisations)
+   * or an expert (works: profile, proposals, project-board replies) — never both, like Upwork.
+   */
+  accountType: "client" | "expert" | "staff";
   /** null when the account has never started a talent application. */
   talentStatus: VerificationState | null;
   staffRoles: StaffRole[];
@@ -99,6 +104,7 @@ export async function loadActor(
     adult: account.adult_confirmed_at !== null,
     timezone: account.timezone,
     isStudent: roleNames.includes("student"),
+    accountType: account.kind === "staff" ? "staff" : account.talent_status !== null ? "expert" : "client",
     talentStatus: account.talent_status,
     staffRoles: roleNames.filter((r): r is StaffRole => ["admin", "moderator", "support", "finance", "verifier"].includes(r)),
     memberships: memberships.map((m) => ({
@@ -145,7 +151,7 @@ export function requireMember(actor: Actor): void {
 export function requireStudent(actor: Actor): void {
   requireMember(actor);
   requireVerified(actor);
-  if (!actor.isStudent) throw forbidden("This action needs a student workspace.");
+  if (!actor.isStudent) throw forbidden("This needs a client account. Expert accounts cannot hire; sign up as a client with another email to post work.");
 }
 
 /** MKT-03 / TAL-01: only approved, unsuspended specialists see opportunities or propose. */

@@ -49,12 +49,22 @@ export function staffSecret(email: string): string {
 }
 
 export async function signIn(page: Page, email: string, password = PASSWORD, options: { expectSuccess?: boolean } = {}): Promise<void> {
-  await page.goto("/login");
-  await page.getByLabel("Email address").fill(email);
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  // Wait for the sign-in to finish before the test navigates anywhere else.
-  if (options.expectSuccess !== false) await page.waitForURL((url) => !url.pathname.startsWith("/login"));
+  // D-044: clients and experts sign in through separate doors. Try the client door first and switch
+  // to the expert door if the page says this is an expert account (and the other way round).
+  for (const door of ["client", "expert"] as const) {
+    await page.goto(`/login?as=${door}`);
+    await page.getByLabel("Email address").fill(email);
+    await page.getByLabel("Password").fill(password);
+    await page.getByRole("button", { name: /^Sign in/ }).click();
+    if (options.expectSuccess === false) return;
+    // Both waits settle (the loser times out quietly), so neither leaves a stray rejection behind.
+    const outcome = await Promise.race([
+      page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 45_000 }).then(() => "in" as const, () => "timeout" as const),
+      page.getByText(/This is an (expert|client) account/).waitFor({ timeout: 45_000 }).then(() => "wrong-door" as const, () => "timeout" as const),
+    ]);
+    if (outcome === "in") return;
+  }
+  throw new Error(`Could not sign in ${email} through either door`);
 }
 
 /**

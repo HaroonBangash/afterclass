@@ -2,6 +2,12 @@
 
 Newest first. Keep entries short; link to the matrix and testing report for detail.
 
+## 12 December 2026 — Client and expert accounts; open opportunities (D-044)
+
+- Accounts are now either client or expert. Sign-in page has "I'm a client" / "I'm an expert" doors; sign-up offers the same choice; workspaces are labelled Client and Expert; no switcher between them. Migration `20261212000200` removed the unused client side from existing expert accounts.
+- Experts: Opportunities opens on **Client posts** from every area (message straight from the card), with learning requests from every subject on a second tab; the dashboard leads with "New from clients". Clients post at **Post a project**.
+- Verified: 227 backend tests (rules for separate accounts and the sign-in doors added; four tests rewritten to the new rules), browser walkthrough (client posts → expert sees it on dashboard and Opportunities → messages; wrong door refused; each type redirected away from the other's area).
+
 ## 12 December 2026 — Project board (D-043)
 
 - New project board at `/app/projects`: post a need in one box, browse and search open posts by area, verified specialists message the poster, the poster sees every response and can close the post. In the student and talent navigation.

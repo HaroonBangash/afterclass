@@ -13,7 +13,7 @@
  *   - staff see held and reported posts in the moderation queue, not the conversations.
  */
 import { conflict, forbidden, notFound, screenText, type ProjectPostInput } from "@afterclass/core";
-import { requireActive, requireApprovedTalent, requireMember, requireVerified, type Actor } from "../context";
+import { requireActive, requireApprovedTalent, requireMember, requireStudent, requireVerified, type Actor } from "../context";
 import { exec, maybeOne, one, q, tx } from "../db";
 import { notify } from "../notify";
 import { audit, clampPage, rateLimit, type Page } from "../platform";
@@ -44,6 +44,7 @@ const POST_SELECT = `SELECT pp.id, pp.body, pp.category, pp.budget, pp.status, p
 export async function createProjectPost(actor: Actor, input: ProjectPostInput): Promise<{ id: string; status: "open" | "pending" }> {
   requireMember(actor);
   requireVerified(actor);
+  requireStudent(actor); // clients post; experts reply (D-044)
   requireActive(actor);
   await rateLimit(`project-post:${actor.accountId}`, 6, 86_400);
   const screening = screenText("project", input.body, input.budget);

@@ -102,10 +102,18 @@ export async function getMyTalentProfile(actor: Actor): Promise<MyTalentProfile 
   return { ...profile, skills, portfolio, availability, latestCase };
 }
 
-/** A student who decides to teach starts here. The role stays pending until verified. */
+/** D-044: client accounts cannot turn into expert accounts; experts sign up separately. */
+function requireExpertAccount(actor: Actor): void {
+  if (actor.accountType === "client") {
+    throw forbidden("This is a client account. To offer your services, create a separate expert account with another email address.");
+  }
+}
+
+/** An expert account starts its profile here. The role stays pending until verified. */
 export async function startTalentApplication(actor: Actor): Promise<void> {
   requireMember(actor);
   requireVerified(actor);
+  requireExpertAccount(actor);
   await tx(async () => {
     await exec(
       "INSERT INTO talent_profiles (account_id, display_name, verification_status, timezone) VALUES ($1, $2, 'draft', $3) ON CONFLICT (account_id) DO NOTHING",
@@ -120,6 +128,7 @@ export async function startTalentApplication(actor: Actor): Promise<void> {
 
 export async function saveTalentProfile(actor: Actor, input: TalentProfileInput): Promise<void> {
   requireMember(actor);
+  requireExpertAccount(actor);
   requireActive(actor);
   const screening = screenText("listing", input.headline, input.bio);
   if (screening.verdict === "likely_prohibited") {
@@ -219,6 +228,7 @@ export async function submitTalentApplication(
 ): Promise<{ caseId: string }> {
   requireMember(actor);
   requireVerified(actor);
+  requireExpertAccount(actor);
   return tx(async () => {
     const profile = await maybeOne<{ verification_status: string; headline: string; bio: string; qualifications: string; hourly_rate_minor: number | null }>(
       "SELECT verification_status, headline, bio, qualifications, hourly_rate_minor FROM talent_profiles WHERE account_id = $1 FOR UPDATE",
@@ -771,8 +781,10 @@ export async function getTalentOverview(actor: Actor): Promise<TalentOverview> {
        (SELECT count(*)::int FROM requests r
          WHERE r.state = 'open' AND r.buyer_id <> $1 AND (r.expires_at IS NULL OR r.expires_at > now())
            AND (r.direct_talent_id IS NULL OR r.direct_talent_id = $1)
-           AND EXISTS (SELECT 1 FROM talent_skills k WHERE k.talent_id = $1 AND k.subject_id = r.subject_id AND k.verified)
-           AND NOT EXISTS (SELECT 1 FROM proposals p WHERE p.request_id = r.id AND p.talent_id = $1 AND p.request_revision = r.revision)) AS opportunities,
+           AND NOT EXISTS (SELECT 1 FROM proposals p WHERE p.request_id = r.id AND p.talent_id = $1 AND p.request_revision = r.revision))
+       -- D-044: every open request and every open client post counts, whatever the subject.
+       + (SELECT count(*)::int FROM project_posts pp WHERE pp.status = 'open' AND pp.author_id <> $1
+           AND NOT EXISTS (SELECT 1 FROM conversations c WHERE c.project_post_id = pp.id AND c.started_by = $1)) AS opportunities,
        (SELECT count(*)::int FROM proposals WHERE talent_id = $1 AND state = 'submitted' AND moderation_state = 'approved' AND expires_at > now()) AS proposals_open,
        (SELECT count(*)::int FROM proposals WHERE talent_id = $1 AND state = 'submitted' AND moderation_state = 'pending') AS proposals_review,
        (SELECT count(*)::int FROM bookings WHERE talent_id = $1 AND state IN ('confirmed','scheduled','in_progress')) AS active,

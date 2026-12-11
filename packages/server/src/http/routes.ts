@@ -103,8 +103,9 @@ export function workspacesFor(actor: Actor): Array<{ workspace: Workspace; label
     list.push({ workspace: { kind: "ops" }, label: "Operations", path: "/ops", status: "active" });
     return list;
   }
-  if (actor.isStudent) list.push({ workspace: { kind: "student" }, label: "Student", path: "/app/student", status: "active" });
-  if (actor.talentStatus) list.push({ workspace: { kind: "talent" }, label: "Talent", path: "/app/talent", status: actor.talentStatus });
+  // D-044: a client account has the client workspace (and any organisations); an expert account has the expert workspace.
+  if (actor.isStudent && actor.accountType === "client") list.push({ workspace: { kind: "student" }, label: "Client", path: "/app/student", status: "active" });
+  if (actor.talentStatus) list.push({ workspace: { kind: "talent" }, label: "Expert", path: "/app/talent", status: actor.talentStatus });
   for (const membership of actor.memberships) {
     const workspace: Workspace = { kind: "partner", orgId: membership.orgId };
     list.push({ workspace, label: membership.orgName, path: workspacePath(workspace), status: membership.orgStatus });
@@ -122,6 +123,7 @@ export function sessionSummary(actor: Actor) {
     emailVerified: actor.emailVerified,
     timezone: actor.timezone,
     isStudent: actor.isStudent,
+    accountType: actor.accountType,
     talentStatus: actor.talentStatus,
     staffRoles: actor.staffRoles,
     memberships: actor.memberships,

@@ -118,9 +118,10 @@ export async function register(input: RegisterInput, meta: RequestMeta = {}): Pr
         input.analyticsConsent && input.attribution ? JSON.stringify(input.attribution) : null,
       ],
     );
-    // Every member has the student workspace: community and learning are the base experience.
-    await exec("INSERT INTO account_roles (account_id, role, status) VALUES ($1, 'student', 'approved')", [account.id]);
-    if (input.roleIntent === "talent") {
+    // D-044: an account is a client (hires) or an expert (works), never both.
+    if (input.roleIntent !== "talent") {
+      await exec("INSERT INTO account_roles (account_id, role, status) VALUES ($1, 'student', 'approved')", [account.id]);
+    } else {
       // An intent, not an approval: the role stays pending until a verifier decides (AUTH-03).
       await exec("INSERT INTO account_roles (account_id, role, status) VALUES ($1, 'talent', 'pending')", [account.id]);
       await exec("INSERT INTO talent_profiles (account_id, display_name, verification_status) VALUES ($1, $2, 'draft')", [
@@ -236,6 +237,12 @@ export async function login(input: LoginInput, meta: RequestMeta = {}): Promise<
   }
   if (account.kind === "staff" && input.client === "mobile") {
     throw forbidden("The operations console is available on the web only.");
+  }
+  if (input.as && account.kind === "member") {
+    // Only reached with the right password, so it reveals nothing to someone guessing.
+    const expert = await maybeOne("SELECT 1 FROM talent_profiles WHERE account_id = $1", [account.id]);
+    if (input.as === "expert" && !expert) throw new AppError("CONFLICT", "This is a client account. Choose “Sign in as a client”.");
+    if (input.as === "client" && expert) throw new AppError("CONFLICT", "This is an expert account. Choose “Sign in as an expert”.");
   }
 
   if (passwordNeedsRehash(account.password_hash)) {

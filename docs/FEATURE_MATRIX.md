@@ -22,7 +22,8 @@ Status vocabulary:
 | Password reset and change | Tested | Implemented | Request only; completion on web |
 | TOTP MFA with recovery codes | Tested | Tested (E2E, staff) | Verify only; enrolment on web |
 | Staff accounts: invitation, mandatory MFA, roles (admin, moderator, support, finance, verifier) | Tested | Tested (E2E) | Not applicable (web only by design) |
-| Workspace switching (student / talent / partner) | Tested | Implemented | Implemented |
+| Separate client and expert accounts, two sign-in doors, no role switching (D-044) | Tested | Tested (browser walkthrough and suite) | Partial: mobile has no door choice |
+| Organisation workspaces for client accounts | Tested | Implemented | Implemented |
 | Profile, notification preferences, consent, data export request, account deletion | Tested | Implemented | Partial |
 | Social sign-in / SSO | Deferred | — | — |
 

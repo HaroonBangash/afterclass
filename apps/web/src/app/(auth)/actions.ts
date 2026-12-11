@@ -15,7 +15,8 @@ import { clearSessionCookie, getActor, homeFor, requestMeta, requireMember, safe
 
 export async function signInAction(_state: ActionState, formData: FormData): Promise<ActionState> {
   return run(formData, async () => {
-    const input = loginSchema.parse({ email: str(formData, "email"), password: formData.get("password"), client: "web" });
+    const as = str(formData, "as");
+    const input = loginSchema.parse({ email: str(formData, "email"), password: formData.get("password"), client: "web", as: as === "expert" || as === "client" ? as : undefined });
     const grant = await identity.login(input, await requestMeta());
     await setSessionCookie(grant.token, grant.expiresAt);
     if (grant.mfaEnrolmentRequired) redirect("/mfa/setup");

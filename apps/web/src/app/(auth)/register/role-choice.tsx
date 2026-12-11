@@ -3,18 +3,18 @@
 import { useFormState } from "@/components/ui/form";
 
 const ROLES = [
-  { value: "student", title: "I want to learn", detail: "Join the community, find experts and post learning requests.", tone: "bg-lime" },
-  { value: "talent", title: "I want to teach", detail: "Apply to become a verified specialist. You can still learn too.", tone: "bg-lavender" },
-  { value: "partner", title: "I represent a business", detail: "Arrange specialist support for your organisation's learners.", tone: "bg-blue" },
+  { value: "student", title: "I'm a client: I want to hire", detail: "Post what you need, get messages from verified experts, book and pay safely.", tone: "bg-lime" },
+  { value: "talent", title: "I'm an expert: I want to work", detail: "Offer your services. You apply with evidence and our team verifies you.", tone: "bg-lavender" },
+  { value: "partner", title: "I'm hiring for an organisation", detail: "A client account with a team workspace for a business or education provider.", tone: "bg-blue" },
 ] as const;
 
-/** Three plain radio buttons, presented as choice cards. One account can add other roles later. */
+/** Three plain radio buttons, presented as choice cards. Client and expert accounts are separate (D-044). */
 export function RoleChoice({ defaultValue }: { defaultValue: string }) {
   const state = useFormState();
   const selected = state.values?.roleIntent ?? defaultValue;
   return (
     <fieldset>
-      <legend className="field-label">What brings you here?</legend>
+      <legend className="field-label">Which account do you need?</legend>
       <div className="grid gap-2.5">
         {ROLES.map((role) => (
           <label
@@ -32,7 +32,7 @@ export function RoleChoice({ defaultValue }: { defaultValue: string }) {
           </label>
         ))}
       </div>
-      <p className="field-hint">One account covers everything. You can add another role later.</p>
+      <p className="field-hint">Client and expert accounts are separate, like on most freelance platforms. To do both, use two email addresses.</p>
     </fieldset>
   );
 }

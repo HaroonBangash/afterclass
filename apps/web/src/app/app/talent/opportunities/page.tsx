@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SUBJECT_CATEGORIES, parseMajorToMinor } from "@afterclass/core";
-import { requests, talent } from "@afterclass/server";
-import { ButtonLink, EmptyState, PageHeader, Pagination, StatusPill } from "@/components/ui/primitives";
+import { projects, requests, talent } from "@afterclass/server";
+import { ButtonLink, EmptyState, PageHeader, Pagination, StatusPill, TabLinks } from "@/components/ui/primitives";
+import { PROJECT_AREAS, ProjectPostCard } from "@/features/projects/views";
 import { ProposalStatus } from "@/features/status";
 import { AvailableOnceVerified, ensureTalentProfile } from "@/features/talent/gate";
-import { date, money, param, pluralise } from "@/lib/format";
+import { cx, date, money, param, pluralise } from "@/lib/format";
 import { requireMember } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Opportunities" };
@@ -18,13 +19,15 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
   if (status !== "approved") {
     return (
       <>
-        <PageHeader title="Opportunities" lede="Reviewed learning requests that match your verified skills." />
+        <PageHeader title="Opportunities" lede="Client posts and learning requests from every area." />
         <AvailableOnceVerified status={status} feature="Opportunities" />
       </>
     );
   }
 
   const query = await searchParams;
+  // D-044: client posts from the project board come first, from every area; learning requests are the second tab.
+  if (param(query.tab) !== "requests") return <ClientPosts actor={actor} area={param(query.area)} search={param(query.q)} />;
   const page = Math.max(1, Number(param(query.page)) || 1);
   const subject = param(query.subject);
   const text = param(query.q);
@@ -50,7 +53,7 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
   const filtered = Boolean(subject || text || min || max || unanswered);
   const hrefFor = (target: number) => {
     const next = new URLSearchParams();
-    for (const [key, value] of Object.entries({ subject, q: text, min, max, unanswered: unanswered ? "1" : undefined })) if (value) next.set(key, value);
+    for (const [key, value] of Object.entries({ tab: "requests", subject, q: text, min, max, unanswered: unanswered ? "1" : undefined })) if (value) next.set(key, value);
     if (target > 1) next.set("page", String(target));
     const qs = next.toString();
     return `/app/talent/opportunities${qs ? `?${qs}` : ""}`;
@@ -60,15 +63,17 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
     <>
       <PageHeader
         title="Opportunities"
-        lede="Learning requests our team has reviewed, in subjects where your skills are verified. Buyers are never identified here."
+        lede="Learning requests our team has reviewed, from every subject. Buyers are never identified here."
         actions={
           <ButtonLink href="/app/talent/proposals" variant="secondary">
             My proposals
           </ButtonLink>
         }
       />
+      <OpportunityTabs current="requests" />
 
       <form method="get" className="card mb-6 grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-5" role="search" aria-label="Filter opportunities">
+        <input type="hidden" name="tab" value="requests" />
         <div className="lg:col-span-2">
           <label htmlFor="q" className="field-label">
             Search
@@ -80,14 +85,13 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
             Subject
           </label>
           <select id="subject" name="subject" defaultValue={subject ?? ""} className="input">
-            <option value="">All my verified subjects</option>
-            {SUBJECT_CATEGORIES.flatMap((category): Array<{ slug: string; name: string }> => [...category.subjects])
-              .filter((item) => verified.has(item.slug))
-              .map((item) => (
-                <option key={item.slug} value={item.slug}>
-                  {item.name}
-                </option>
-              ))}
+            <option value="">All subjects</option>
+            {SUBJECT_CATEGORIES.flatMap((category): Array<{ slug: string; name: string }> => [...category.subjects]).map((item) => (
+              <option key={item.slug} value={item.slug}>
+                {item.name}
+                {verified.has(item.slug) ? " (verified)" : ""}
+              </option>
+            ))}
           </select>
         </div>
         <div>
@@ -111,7 +115,7 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
             Show opportunities
           </button>
           {filtered ? (
-            <ButtonLink href="/app/talent/opportunities" variant="quiet">
+            <ButtonLink href="/app/talent/opportunities?tab=requests" variant="quiet">
               Clear filters
             </ButtonLink>
           ) : null}
@@ -119,10 +123,10 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
       </form>
 
       {visible.length === 0 ? (
-        <EmptyState title={filtered ? "No opportunities match those filters" : "No open opportunities right now"} mark="…" action={filtered ? <ButtonLink href="/app/talent/opportunities">Clear filters</ButtonLink> : undefined}>
+        <EmptyState title={filtered ? "No opportunities match those filters" : "No open opportunities right now"} mark="…" action={filtered ? <ButtonLink href="/app/talent/opportunities?tab=requests">Clear filters</ButtonLink> : undefined}>
           {filtered
             ? "Try widening your search."
-            : "New requests appear here after a person on our team has reviewed them. We notify you when one matches your verified skills. We cannot promise a volume of work."}
+            : "New requests appear here after a person on our team has reviewed them. We cannot promise a volume of work."}
         </EmptyState>
       ) : (
         <ul className="space-y-3">
@@ -158,6 +162,86 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
         </ul>
       )}
       <Pagination page={page} hasMore={items.length > PAGE_SIZE} hrefFor={hrefFor} />
+    </>
+  );
+}
+
+function OpportunityTabs({ current }: { current: "posts" | "requests" }) {
+  return (
+    <TabLinks
+      label="Kinds of opportunity"
+      current={current}
+      tabs={[
+        { key: "posts", label: "Client posts", href: "/app/talent/opportunities" },
+        { key: "requests", label: "Learning requests", href: "/app/talent/opportunities?tab=requests" },
+      ]}
+    />
+  );
+}
+
+/** Every open project-board post, from every area. Message the client straight from the card. */
+async function ClientPosts({ actor, area, search }: { actor: Awaited<ReturnType<typeof requireMember>>; area?: string; search?: string }) {
+  const chosen = PROJECT_AREAS.some((option) => option.value === area) ? area : undefined;
+  const posts = await projects.listProjectBoard(actor, { category: chosen, search: search?.slice(0, 80) }, { limit: 50 });
+  const href = (next?: string) => {
+    const params = new URLSearchParams();
+    if (next) params.set("area", next);
+    if (search) params.set("q", search);
+    const text = params.toString();
+    return `/app/talent/opportunities${text ? `?${text}` : ""}`;
+  };
+  return (
+    <>
+      <PageHeader
+        title="Opportunities"
+        lede="What clients need right now, from every area. Message anyone you can help: introduce yourself, share your work and suggest a price."
+        actions={
+          <ButtonLink href="/app/talent/messages" variant="secondary">
+            My conversations
+          </ButtonLink>
+        }
+      />
+      <OpportunityTabs current="posts" />
+      <div className="mb-6 space-y-3">
+        <form action="/app/talent/opportunities" className="flex gap-2" role="search">
+          {chosen ? <input type="hidden" name="area" value={chosen} /> : null}
+          <label htmlFor="posts-search" className="sr-only">
+            Search client posts
+          </label>
+          <input id="posts-search" name="q" type="search" defaultValue={search ?? ""} placeholder="Search: Power BI, React, Blender, survey…" className="input" />
+          <button type="submit" className="btn btn-secondary">
+            Search
+          </button>
+        </form>
+        <nav aria-label="Filter by area (optional)" className="flex flex-wrap gap-2">
+          <Link href={href()} aria-current={!chosen ? "page" : undefined} className={cx("rounded-lg border px-3 py-1.5 text-sm font-bold no-underline", !chosen ? "border-transparent bg-grape text-white" : "border-ink bg-white")}>
+            Everything
+          </Link>
+          {PROJECT_AREAS.map((option) => (
+            <Link
+              key={option.value}
+              href={href(option.value)}
+              aria-current={chosen === option.value ? "page" : undefined}
+              className={cx("rounded-lg border px-3 py-1.5 text-sm font-bold no-underline", chosen === option.value ? "border-transparent bg-grape text-white" : "border-ink bg-white")}
+            >
+              {option.label}
+            </Link>
+          ))}
+        </nav>
+      </div>
+      {posts.length === 0 ? (
+        <EmptyState title={chosen || search ? "No client posts match" : "No client posts right now"} mark="…">
+          {chosen || search ? "Try everything, or a different search." : "When a client posts what they need, it appears here straight away."}
+        </EmptyState>
+      ) : (
+        <ul className="space-y-4">
+          {posts.map((post) => (
+            <li key={post.id}>
+              <ProjectPostCard post={post} canMessage timezone={actor.timezone} />
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
 }

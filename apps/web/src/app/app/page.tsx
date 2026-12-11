@@ -5,9 +5,10 @@ import { requireMember } from "@/lib/session";
 /** /app sends each member to the workspace they used last, or the one that fits them best. */
 export default async function AppIndexPage() {
   const actor = await requireMember();
+  // D-044: an expert account only ever has the expert workspace.
+  if (actor.accountType === "expert") redirect("/app/talent");
   const remembered = decodeURIComponent((await cookies()).get("ac_ws")?.value ?? "");
   if (remembered === "student" && actor.isStudent) redirect("/app/student");
-  if (remembered === "talent" && actor.talentStatus) redirect("/app/talent");
   if (remembered.startsWith("partner:")) {
     const orgId = remembered.slice("partner:".length);
     if (actor.memberships.some((m) => m.orgId === orgId)) redirect(`/app/partner/${orgId}`);
@@ -15,6 +16,5 @@ export default async function AppIndexPage() {
   // First visit: people who came to run an organisation or to teach start there.
   const membership = actor.memberships[0];
   if (membership) redirect(`/app/partner/${membership.orgId}`);
-  if (actor.talentStatus) redirect("/app/talent");
   redirect("/app/student");
 }

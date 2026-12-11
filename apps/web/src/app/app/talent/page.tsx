@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { bookings, requests, talent } from "@afterclass/server";
+import { bookings, projects, requests, talent } from "@afterclass/server";
+import { ProjectPostCard } from "@/features/projects/views";
 import { ButtonLink, Card, EmptyState, Notice, PageHeader, SectionHeading, Stat, StatusPill } from "@/components/ui/primitives";
 import { BookingList } from "@/features/booking-views";
 import { TalentStatusBanner, TalentStatusPill, ensureTalentProfile } from "@/features/talent/gate";
@@ -13,11 +14,12 @@ export default async function TalentDashboardPage() {
   const actor = await requireMember();
   const status = ensureTalentProfile(actor);
   const approved = status === "approved";
-  const [overview, profile, active, opportunities] = await Promise.all([
+  const [overview, profile, active, opportunities, clientPosts] = await Promise.all([
     talent.getTalentOverview(actor),
     talent.getMyTalentProfile(actor),
     bookings.listBookings(actor, { as: "talent" }, { states: ["confirmed", "scheduled", "in_progress", "completion_pending", "disputed"] }, { limit: 5 }),
     approved ? requests.listOpportunities(actor, { unanswered: true }, { limit: 4 }) : Promise.resolve([]),
+    approved ? projects.listProjectBoard(actor, {}, { limit: 3 }) : Promise.resolve([]),
   ]);
   const needsMe = active.filter((b) => b.state === "confirmed" || b.state === "in_progress" || (b.state === "scheduled" && !b.next_session_at));
   const firstName = actor.displayName.split(" ")[0];
@@ -54,7 +56,7 @@ export default async function TalentDashboardPage() {
       ) : null}
 
       <section aria-label="Your numbers" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Opportunities for you" value={approved ? overview.opportunities : "—"} hint={approved ? "Open requests matching your verified skills" : "Shown once you are verified"} tone="lime" />
+        <Stat label="Opportunities for you" value={approved ? overview.opportunities : "—"} hint={approved ? "Client posts and requests you have not answered" : "Shown once you are verified"} tone="lime" />
         <Stat
           label="Proposals"
           value={overview.proposalsOpen + overview.proposalsAwaitingReview}
@@ -64,6 +66,25 @@ export default async function TalentDashboardPage() {
         <Stat label="Active bookings" value={overview.activeBookings} hint={`${overview.awaitingConfirmation} awaiting buyer confirmation`} tone="blue" />
         <Stat label="Paid out" value={money(overview.earnedMinor)} hint={`${money(overview.pendingMinor)} still to come`} tone="peach" />
       </section>
+
+      {approved ? (
+        <section aria-labelledby="client-posts" className="mt-10">
+          <SectionHeading id="client-posts" action={<Link href="/app/talent/opportunities" className="link text-sm">All client posts</Link>}>
+            New from clients
+          </SectionHeading>
+          {clientPosts.length === 0 ? (
+            <EmptyState title="No client posts right now">When a client posts what they need, it appears here and under Opportunities straight away.</EmptyState>
+          ) : (
+            <ul className="grid gap-4 lg:grid-cols-3">
+              {clientPosts.map((post) => (
+                <li key={post.id}>
+                  <ProjectPostCard post={post} canMessage timezone={actor.timezone} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="space-y-10">
@@ -95,7 +116,7 @@ export default async function TalentDashboardPage() {
               </SectionHeading>
               {opportunities.length === 0 ? (
                 <EmptyState title="Nothing new right now" mark="…">
-                  New learning requests matching your verified skills appear here once our team has reviewed them. We will notify you.
+                  New learning requests appear here once our team has reviewed them. We will notify you.
                 </EmptyState>
               ) : (
                 <ul className="space-y-3">

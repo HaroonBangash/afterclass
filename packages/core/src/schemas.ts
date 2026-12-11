@@ -110,6 +110,8 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(128),
   client: z.enum(["web", "mobile"]).default("web"),
   deviceLabel: optionalText(80),
+  /** Which door the person used ("Sign in as a client" / "as an expert"). Checked against the account (D-044). */
+  as: z.enum(["client", "expert"]).optional(),
 });
 export type LoginInput = Parsed<typeof loginSchema>;
 

@@ -108,7 +108,7 @@ export default function HowItWorksPage() {
             <Step number={2} title="A verifier decides" tone="bg-lime">
               Approve, ask for more, or decline with a reason. Registering never makes anyone &ldquo;verified&rdquo;, and only the skills your evidence supports are shown.
             </Step>
-            <Step number={3} title="See requests that match your verified skills" tone="bg-blue">
+            <Step number={3} title="See every client post and request" tone="bg-blue">
               You see the learning need, not the learner&rsquo;s identity. Send one proposal per request; there is no charge to propose.
             </Step>
             <Step number={4} title="Teach, then record the session" tone="bg-peach">
